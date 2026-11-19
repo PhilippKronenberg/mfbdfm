@@ -145,7 +145,8 @@ starting_value_names <- function(){
 #' @noRd
 fit_spec <- function(model, n, t, s, p, q, stochastic_volatility,
                      serial_correlation, fat_tails = FALSE,
-                     time_varying_mean = FALSE){
+                     time_varying_mean = FALSE,
+                     factor_outliers = FALSE, sv_process = "random_walk"){
 
   spec <- list(model = model,
        n = as.numeric(n), t = as.numeric(t), s = as.numeric(s),
@@ -153,9 +154,12 @@ fit_spec <- function(model, n, t, s, p, q, stochastic_volatility,
        stochastic_volatility = isTRUE(stochastic_volatility),
        serial_correlation = isTRUE(serial_correlation),
        fat_tails = isTRUE(fat_tails))
-  # recorded only when on, so that the default model's specification, and with
-  # it every stored final state, is unchanged (#181)
+  # each switch is recorded only when on, so that the default model's
+  # specification, and with it every stored final state, is unchanged
+  # (#181, #182)
   if(isTRUE(time_varying_mean)) spec$time_varying_mean <- TRUE
+  if(isTRUE(factor_outliers)) spec$factor_outliers <- TRUE
+  if(!identical(sv_process, "random_walk")) spec$sv_process <- sv_process
   spec
 
 }
@@ -272,8 +276,9 @@ starting_values_from_fit <- function(fit, spec){
          "), so the chain cannot be continued from it exactly.", call. = FALSE)
   }
 
-  # the blocks that exist only under a model switch come along when present
-  extra <- intersect(c("kappa", "m", "omega_m"), names(state))
+  # the optional blocks a switch adds (#180, #181, #182) travel with the state,
+  # so a continued chain resumes them rather than restarting them
+  extra <- intersect(c("kappa", "m", "omega_m", "fo", "h_mu", "h_phi"), names(state))
   list(state = state[c(starting_value_names(), extra)], rng = fit$rng$end)
 
 }
