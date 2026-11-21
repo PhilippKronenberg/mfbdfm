@@ -165,7 +165,11 @@
   standard deviation of 1 point. `run_wai_adj()` passes the argument on. The
   default is `FALSE`, which leaves every result unchanged. Contributions, news,
   `mfbdfm_exact()` and `logLik()` do not support it yet and say so.
-  `fcast_dfm()` takes the argument for parity, and `TRUE` is an error there.
+  `fcast_dfm()` takes the argument for parity, and `TRUE` is an error there. **This is an
+  opt-in option, not a recommended default.** On the WAI panel's pseudo-real-time
+  backcast (106 dates, 2010–2026) it lowered the RMSE of the backcast against the
+  first release by 6% and raised that of the current quarter by 7%, neither
+  significant (p = 0.12 and 0.08).
 
 * **`ind_dfm(fat_tails = TRUE)`: Student-t measurement errors** (#180). Every
   series except `target` gets a variance multiplier `kappa ~ IG(nu/2, nu/2)` per

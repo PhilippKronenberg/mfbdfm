@@ -270,6 +270,10 @@
 #'   parts are returned as `$trend` and `$cycle`. How fast the trend may move
 #'   is set by `priors$trend`, see [dfm_priors()]. Default `FALSE`, the
 #'   published model with a constant mean.
+#'   On the Swiss WAI panel's pseudo-real-time backcast it made the backcast
+#'   slightly better and the current quarter slightly worse, neither
+#'   significantly, so it is an option to compare against rather than a
+#'   default.
 #' @param priors Prior specification from [dfm_priors()]. The default
 #'   reproduces the published priors exactly. Note that two of them -- the
 #'   target's measurement-error variance and serial correlation -- carry the

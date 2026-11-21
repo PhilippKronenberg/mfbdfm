@@ -76,7 +76,11 @@ plus a trend \code{m}, a slow weekly random walk that only the target sees
 activity factor stays the target's growth rate, trend plus cycle; the
 parts are returned as \verb{$trend} and \verb{$cycle}. How fast the trend may move
 is set by \code{priors$trend}, see \code{\link[=dfm_priors]{dfm_priors()}}. Default \code{FALSE}, the
-published model with a constant mean.}
+published model with a constant mean.
+On the Swiss WAI panel's pseudo-real-time backcast it made the backcast
+slightly better and the current quarter slightly worse, neither
+significantly, so it is an option to compare against rather than a
+default.}
 
 \item{output_dir}{Directory to save the fit to, or \code{NULL} (default) to
 skip saving. When given, the fit is saved as
