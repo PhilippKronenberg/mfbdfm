@@ -258,6 +258,17 @@
 
 ## Other changes
 
+* **The `ind_dfm()` nowcast is dated correctly when a series starts before the
+  target** (#186). `get_nowcast()` read the target's periods over the whole
+  panel, which starts with its earliest series, but dated them from the
+  target's own start. Every value was therefore labelled too late by the
+  difference, and `run_wai_adj()`, which trims the nowcast by these dates,
+  dropped the latest quarters, the backcast among them. It is now dated from
+  the first period it reads, by the rule `mfbdfm_contributions()` uses.
+  Results for panels whose series all start with the target, which includes
+  the published WAI, are unchanged (`baseline_check()`). `fcast_dfm()` was not
+  affected.
+
 * **The real-time GDP vintages are now rebuilt by a script, and gain the
   2026q2 vintage** (#164). `data-raw/realtime_gdp.R` downloads SECO's
   real-time database (`realtime-database.xlsx`, the updated Indergand & Leist
