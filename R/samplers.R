@@ -458,10 +458,51 @@ draw_low_frequency <- function(obs, f, lambda, rho, draw_rho, prior_sigma, prior
   e <- obs$y - lambda * fb
   e0 <- c(-lambda * fb1, e[-m])
 
-  # sufficient statistics per distinct gap, so that the density costs one
-  # evaluation per gap and not one per observation
   gaps <- obs$g
   first <- seq_len(m) == 1L
+  rs <- collapsed_rho_sigma(e, e0, gaps, first, rho, draw_rho, c0, d0, prior_rho, control,
+                            grid_size = grid_size, ik = ik, fat = fat)
+  rho <- rs$rho
+  sigma <- rs$sigma
+
+  # collapsed_regression(), on plain vectors: this runs once per series per sweep
+  rg <- rho^gaps
+  w <- skip_weights(rho, gaps + as.integer(first))
+  x <- fb - rg * c(fb1, fb[-m])
+  r <- obs$y - rg * c(0, obs$y[-m])
+  if(fat) w <- w * kappa
+  prec <- 1/prior_lambda$B0 + sum(x^2/w)/sigma
+  mu <- (prior_lambda$b0/prior_lambda$B0 + sum(x*r/w)/sigma)/prec
+  lambda <- mu + rnorm(1)/sqrt(prec)
+
+  # 4. kappa | lambda, rho, sigma, f, y: one per observation, conjugate
+  if(fat){
+    w0 <- w / kappa
+    kappa <- 1/rgamma(m, shape = (nu + 1)/2, rate = (nu + (r - lambda*x)^2/(sigma*w0))/2)
+  }
+
+  list(lambda = lambda, sigma = sigma, rho = rho, kappa = kappa)
+
+}
+
+
+#' rho and then sigma of a low-frequency series, latent weeks integrated out
+#'
+#' Steps 1 and 2 of [draw_low_frequency()], shared with
+#' [draw_low_frequency_fcast()]: they need only the errors at the observation
+#' dates, `e`, and what each follows, `e0`, whatever the number of factors.
+#'
+#' @param ik Fat-tail weights `1/kappa` per observation, or 1.
+#'
+#' @noRd
+#' @importFrom stats rgamma runif
+collapsed_rho_sigma <- function(e, e0, gaps, first, rho, draw_rho, c0, d0, prior_rho,
+                                control, grid_size = 401L, ik = 1, fat = FALSE){
+
+  m <- length(e)
+
+  # sufficient statistics per distinct gap, so that the density costs one
+  # evaluation per gap and not one per observation
   key <- paste(gaps, first)
   groups <- split(seq_len(m), key)
   stats_g <- lapply(groups, function(idx){
@@ -527,23 +568,7 @@ draw_low_frequency <- function(obs, f, lambda, rho, draw_rho, prior_sigma, prior
   # not capped (#176): a clipped draw is not a draw from this conditional
   sigma <- 1/rgamma(1, shape = (c0 + m)/2, rate = (d0 + rss)/2) + control$jitter
 
-  # collapsed_regression(), on plain vectors: this runs once per series per sweep
-  rg <- rho^gaps
-  w <- skip_weights(rho, gaps + as.integer(first))
-  x <- fb - rg * c(fb1, fb[-m])
-  r <- obs$y - rg * c(0, obs$y[-m])
-  if(fat) w <- w * kappa
-  prec <- 1/prior_lambda$B0 + sum(x^2/w)/sigma
-  mu <- (prior_lambda$b0/prior_lambda$B0 + sum(x*r/w)/sigma)/prec
-  lambda <- mu + rnorm(1)/sqrt(prec)
-
-  # 4. kappa | lambda, rho, sigma, f, y: one per observation, conjugate
-  if(fat){
-    w0 <- w / kappa
-    kappa <- 1/rgamma(m, shape = (nu + 1)/2, rate = (nu + (r - lambda*x)^2/(sigma*w0))/2)
-  }
-
-  list(lambda = lambda, sigma = sigma, rho = rho, kappa = kappa)
+  list(rho = rho, sigma = sigma)
 
 }
 

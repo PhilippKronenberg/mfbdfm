@@ -111,3 +111,50 @@ test_that("standardised loadings use the weights, with the target at 1 and R-squ
   expect_equal(tab$r_squared, r2$r_squared[match(tab$series, r2$series)])
   expect_output(print(summary(fit)), "standardised by its aggregation weights")
 })
+
+test_that("split R-hat across chains sees chains settled in different places (#188)", {
+  set.seed(2)
+  same <- list(rnorm(1000), rnorm(1000), rnorm(1000))
+  apart <- list(rnorm(1000), rnorm(1000) + 1, rnorm(1000))
+  expect_lt(mfbdfm:::rhat_chains(same), 1.01)
+  expect_gt(mfbdfm:::rhat_chains(apart), 1.1)
+  # each chain on its own mixes perfectly: only the across-chain check sees it
+  expect_true(all(vapply(apart, mfbdfm:::rhat_split, 0) < 1.01))
+})
+
+test_that("mfbdfm_quality_chains() checks agreement across chains and validates (#188)", {
+  data(mfbdfm_example_data, envir = environment())
+  fits <- lapply(1:2, function(seed){
+    set.seed(seed)
+    suppressMessages(suppressWarnings(
+      ind_dfm(mfbdfm_example_data, length_sample = 60, burn_in = 20,
+              control = dfm_control("ind_dfm", verbose = FALSE))))
+  })
+  q <- mfbdfm_quality_chains(fits)
+  expect_s3_class(q, "mfbdfm_quality")
+  expect_true(all(c("latest nowcast: rhat", "latest week: rhat", "latest 13 weeks: ess",
+                    "parameters: largest rhat", "factors: smallest matched |corr|") %in% q$check))
+  expect_output(print(q), "Quality checks")
+
+  expect_error(mfbdfm_quality_chains(fits[[1]]), "list of at least two")
+  expect_error(mfbdfm_quality_chains(list(fits[[1]])), "list of at least two")
+  expect_error(mfbdfm_quality_chains(list(fits[[1]], 1)), "all come from")
+})
+
+test_that("a fcast_dfm() fit carries the target's recent weekly common component (#188)", {
+  data(data_ch_dataset_test, envir = environment())
+  target <- "ch.seco.gdp.real.gdp.ssa"
+  flows <- lapply(data_ch_dataset_test$flows[c(target, "SWISSMI", "FINANSW")],
+                  stats::window, start = 2019)
+  stocks <- lapply(data_ch_dataset_test$stocks[c("SWCONPRCE", "VIX")],
+                   stats::window, start = 2019)
+  set.seed(9)
+  fit <- suppressMessages(suppressWarnings(
+    fcast_dfm(flows = flows, stocks = stocks, target = target, q = 2, p = 1,
+              length_sample = 10, burn_in = 4, plots = FALSE)))
+  fr <- fit$draws$factor_recent
+  expect_equal(dim(fr), c(10L, 13L))
+  expect_true(all(is.finite(fr)))
+  q <- mfbdfm_quality(fit)
+  expect_true(all(c("latest week: ess", "latest 13 weeks: mcse") %in% q$check))
+})

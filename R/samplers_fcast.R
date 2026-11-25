@@ -180,8 +180,15 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
 sweep_context_fcast <- function(Ymat, q, n, t, p, s, inventory, Gmat_prealloc, priors,
                                 control, stochastic_volatility, serial_correlation){
 
+  Llist <- get_distributed_lags(inventory)
+  # every series below the highest frequency, the target included: they enter
+  # the factor draw through their own observations, latent weeks integrated out
+  low_ix <- which(inventory$freq < max(inventory$freq))
+
   list(Ymat = Ymat, q = q, n = n, t = t, p = p, s = s, inventory = inventory,
-       Gmat_prealloc = Gmat_prealloc, Llist = get_distributed_lags(inventory),
+       Gmat_prealloc = Gmat_prealloc, Llist = Llist,
+       low_ix = low_ix,
+       low_obs = lapply(low_ix, function(ix) series_obs(Ymat, ix, Llist, t, s)),
        priors = priors, control = control,
        stochastic_volatility = stochastic_volatility,
        serial_correlation = serial_correlation,
@@ -217,9 +224,35 @@ gibbs_sweep_fcast <- function(state, ctx){
   # 0. augment data
   Xmat <- draw_augmented_data_fcast(Ymat, Gmat, f, rho, sigma, n, t, return_sample = TRUE)
 
-  # 1. draw factors (conditional on model parameters)
+  # 1. draw factors (conditional on model parameters). The factors and the
+  # low-frequency series' unobserved weeks are one grouped draw (#169 for
+  # ind_dfm(), #188 here): f from those series' actual observations, with the
+  # weeks integrated out, and then the weeks given f. Conditioning f on imputed
+  # weeks instead is what froze the nowcast: each pinned the other, for an
+  # effective sample size of about 6 per 1,000 draws on the WAI panel.
+  lam <- as.matrix(lambda)
+  rh <- diag(rho)
+  sg <- diag(sigma)
+  regs <- lapply(seq_along(ctx$low_ix), function(j){
+    ix <- ctx$low_ix[j]
+    reg <- collapsed_regression(ctx$low_obs[[j]], rh[ix])
+    # the q loadings in f's time-major order: column (tau - 1) q + k
+    list(A = kronecker(reg$A, Matrix(lam[ix, ], 1, q)), r = reg$r, w = reg$w,
+         sigma = rep(sg[ix], length(reg$r)))
+  })
+  # stacked into one regression: the series' observations are independent given
+  # f, so this is the same posterior with one sparse product instead of one per
+  # series
+  if(length(regs)){
+    regs <- list(list(A = do.call(rbind, lapply(regs, `[[`, "A")),
+                      r = unlist(lapply(regs, function(g) as.numeric(g$r))),
+                      w = unlist(lapply(regs, `[[`, "w")),
+                      sigma = unlist(lapply(regs, `[[`, "sigma"))))
+  }
   f <- draw_factors_fcast(Xmat = Xmat, Gmat = Gmat, n = n, q = q, p = p, s = s, t = t,
-                          lambda = lambda, phi = phi, sigma = sigma, h = h, rho = rho)
+                          lambda = lambda, phi = phi, sigma = sigma, h = h, rho = rho,
+                          collapsed_ix = ctx$low_ix, collapsed = regs)
+  Xmat <- draw_low_latent_fcast(Xmat, Gmat, f, rho, sigma, ctx)
 
   # 2. draw stochastic volatility. The indicators are drawn directly before h,
   # from the current f: Del Negro & Primiceri (2015), Algorithm 2.
@@ -253,11 +286,105 @@ gibbs_sweep_fcast <- function(state, ctx){
   if(ctx$serial_correlation){
     rho <- draw_rho_fcast(Xmat = Xmat, f = f, n = n, t = t, s = s, sigma = sigma,
                           lambda = lambda, Llist = Llist, inventory = inventory,
-                          prior = priors$rho, control = control, tally = ctx$rho_tally)
+                          prior = priors$rho, control = control, tally = ctx$rho_tally,
+                          skip = ctx$low_ix, rho_old = diag(rho))
+  }
+
+  # 4. Low-frequency series: rho, sigma and lambda again, this time from the
+  # observations themselves, with their latent weeks integrated out (#170 for
+  # ind_dfm()). Given imputed weekly errors rho can only take tiny steps, as the
+  # data identify it through rho^4 (monthly) or rho^12 (quarterly) alone. Their
+  # weeks are then redrawn given the new parameters, so the state stays a draw
+  # from the joint conditional.
+  if(length(ctx$low_ix)){
+    lam <- as.matrix(lambda)
+    sg <- diag(sigma)
+    rh <- diag(rho)
+    for(j in seq_along(ctx$low_ix)){
+      ix <- ctx$low_ix[j]
+      draw <- draw_low_frequency_fcast(ctx$low_obs[[j]], f = f, lambda = lam[ix, ], rho = rh[ix],
+                                       draw_rho = ctx$serial_correlation,
+                                       prior_sigma = priors$sigma, prior_rho = priors$rho,
+                                       prior_lambda = priors$lambda, control = control)
+      lam[ix, ] <- draw$lambda
+      sg[ix] <- draw$sigma
+      rh[ix] <- draw$rho
+    }
+    lambda <- Matrix(lam)
+    sigma <- Diagonal(x = sg)
+    rho <- Diagonal(x = rh)
+    Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
+    Xmat <- draw_low_latent_fcast(Xmat, Gmat, f, rho, sigma, ctx)
   }
 
   list(f = f, lambda = lambda, phi = phi, sigma = sigma, rho = rho, h = h,
        omega = omega, Xmat = Xmat, indicators = indicators)
+
+}
+
+
+#' Redraw the low-frequency series' latent weeks given the factors
+#'
+#' Observed cells are held at their values, as in
+#' [draw_augmented_data_fcast()].
+#'
+#' @noRd
+draw_low_latent_fcast <- function(Xmat, Gmat, f, rho, sigma, ctx){
+
+  if(!length(ctx$low_ix)) return(Xmat)
+  gf <- as.numeric(Gmat %*% matrix(t(f)))
+  dim(gf) <- c(ctx$n, ctx$t - 1)
+  rh <- diag(rho)
+  sg <- diag(sigma)
+  for(j in seq_along(ctx$low_ix)){
+    ix <- ctx$low_ix[j]
+    Xmat[, ix] <- draw_series_latent(ctx$low_obs[[j]], gf[ix, ], rh[ix], sg[ix], ctx$t)
+  }
+  Xmat
+
+}
+
+
+#' A low-frequency series' rho, sigma and q loadings, latent weeks integrated out
+#'
+#' [draw_low_frequency()] for `q` factors: rho and sigma by the shared
+#' [collapsed_rho_sigma()], then the loadings from their normal conditional, a
+#' regression on the `q` quasi-differenced aggregated factors.
+#'
+#' @param f The factors, `(t + s) x q`.
+#' @param lambda The series' `q` loadings.
+#'
+#' @noRd
+#' @importFrom stats rnorm
+draw_low_frequency_fcast <- function(obs, f, lambda, rho, draw_rho, prior_sigma, prior_rho,
+                                     prior_lambda, control, grid_size = 401L){
+
+  m <- length(obs$y)
+  q <- length(lambda)
+  fb <- as.matrix(obs$B %*% f)                  # m x q
+  fb1 <- as.numeric(as.matrix(obs$B1 %*% f))    # q
+  e <- obs$y - as.numeric(fb %*% lambda)
+  e0 <- c(-sum(fb1 * lambda), e[-m])
+
+  gaps <- obs$g
+  first <- seq_len(m) == 1L
+  rs <- collapsed_rho_sigma(e, e0, gaps, first, rho, draw_rho, prior_sigma$c0, prior_sigma$d0,
+                            prior_rho, control, grid_size = grid_size)
+  rho <- rs$rho
+  sigma <- rs$sigma
+
+  rg <- rho^gaps
+  w <- skip_weights(rho, gaps + as.integer(first))
+  x <- fb - rg * rbind(fb1, fb[-m, , drop = FALSE])
+  r <- obs$y - rg * c(0, obs$y[-m])
+  xw <- x / w
+  prec <- diag(1/prior_lambda$B0, q) + crossprod(xw, x)/sigma
+  rhs <- prior_lambda$b0/prior_lambda$B0 + as.numeric(crossprod(xw, r))/sigma
+  R <- chol(prec)
+  mu <- backsolve(R, forwardsolve(t(R), rhs))
+  lambda <- mu + backsolve(R, rnorm(q))
+
+  list(lambda = as.numeric(lambda), sigma = sigma, rho = rho)
 
 }
 
@@ -267,7 +394,8 @@ gibbs_sweep_fcast <- function(state, ctx){
 #' @noRd
 #' @importFrom stats rnorm
 draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h, rho,
-                            return_sample = TRUE){
+                            return_sample = TRUE, collapsed_ix = integer(),
+                            collapsed = list()){
 
   # See section 2.5 Estimation
   Xmat_tilde <- Xmat[-1,] - Xmat[-nrow(Xmat),] %*% rho
@@ -286,9 +414,26 @@ draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h,
   V <- Diagonal(x = exp(2*rep(h, each = q)))
   F0 <- t(H) %*% solve(V) %*% H
 
-  # Calculate conditional posterior of the factors
-  F1 <- forceSymmetric(F0 + t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Gmat)
-  f1 <- solve(F1, t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Xvec_tilde)
+  # Calculate conditional posterior of the factors. Series in collapsed_ix enter
+  # through their own observations below instead (each regression's A carries
+  # the series' q loadings already).
+  if(length(collapsed_ix)){
+    sigma_inv <- 1/diag(sigma)
+    sigma_inv[collapsed_ix] <- 0
+    W <- Diagonal(n = t-1) %x% Diagonal(x = sigma_inv)
+    F1 <- F0 + t(Gmat) %*% W %*% Gmat
+    rhs <- t(Gmat) %*% W %*% Xvec_tilde
+    for(reg in collapsed){
+      A_w <- t(reg$A) %*% Diagonal(x = 1/(reg$sigma * reg$w))
+      F1 <- F1 + A_w %*% reg$A
+      rhs <- rhs + A_w %*% reg$r
+    }
+    F1 <- forceSymmetric(F1)
+    f1 <- solve(F1, rhs)
+  } else {
+    F1 <- forceSymmetric(F0 + t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Gmat)
+    f1 <- solve(F1, t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Xvec_tilde)
+  }
 
   if(return_sample){
 
@@ -487,7 +632,7 @@ draw_sigma_fcast <- function(Xmat, Ymat, Gmat, f, n, t, inventory, rho, sigma, p
 #' @noRd
 #' @importFrom stats rnorm
 draw_rho_fcast <- function(Xmat, f, n, t, s, sigma, lambda, Llist, inventory, prior, control,
-                           tally = NULL){
+                           tally = NULL, skip = integer(), rho_old = NULL){
 
   # See appendix A.4: Autocorrelation of Measurement Errors
   Xfit <- Reduce("+", lapply(0:s, function(sx){
@@ -499,6 +644,9 @@ draw_rho_fcast <- function(Xmat, f, n, t, s, sigma, lambda, Llist, inventory, pr
   E <- Xmat - Xfit
 
   Diagonal(x = sapply(1:n, function(nx){
+
+    # drawn by draw_low_frequency_fcast() instead, from their observations
+    if(nx %in% skip) return(rho_old[nx])
 
     # prior
     r0 <- prior$r0
