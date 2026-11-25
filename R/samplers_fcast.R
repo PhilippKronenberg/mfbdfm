@@ -92,8 +92,14 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
   # and so cannot be silenced from outside the call (#118)
   pb <- if(verbose) txtProgressBar(style = 3) else NULL
 
-  # tally of rho stationarity-screen fallbacks, reported once after the chain
-  rho_tally <- new_rho_tally(inventory$key)
+  # what does not change between sweeps, including the tally of rho
+  # stationarity-screen fallbacks, reported once after the chain
+  ctx <- sweep_context_fcast(Ymat = Ymat, q = q, n = n, t = t, p = p, s = s,
+                             inventory = inventory, Gmat_prealloc = Gmat_prealloc,
+                             priors = priors, control = control,
+                             stochastic_volatility = stochastic_volatility,
+                             serial_correlation = serial_correlation)
+  rho_tally <- ctx$rho_tally
 
   # restore the caller's graphics state once, however this function exits
   if(plots == TRUE){
@@ -106,49 +112,11 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
 
     if(!is.null(pb)) setTxtProgressBar(pb, jx/(burn_in + length_sample * thinning))
 
-    Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
-
-    # 0. augment data
-    Xmat <- draw_augmented_data_fcast(Ymat, Gmat, f, rho, sigma, n, t, return_sample = TRUE)
-
-    # 1. draw factors (conditional on model parameters)
-    f <- draw_factors_fcast(Xmat = Xmat, Gmat = Gmat, n = n, q = q, p = p, s = s, t = t,
-                         lambda = lambda, phi = phi, sigma = sigma, h = h, rho = rho)
-
-    # 2. draw stochastic volatility. The indicators are drawn directly before h,
-    # from the current f: Del Negro & Primiceri (2015), Algorithm 2.
-    if(stochastic_volatility){
-
-      indicators <- draw_indicators_fcast(h, f, phi, n, p, q, s, t, control)
-      h <- draw_volatility_fcast(f = f, phi = phi, n = n, q = q, p = p, s = s, t = t,
-                              omega = omega, indicators = indicators, Ymat = Ymat,
-                              control = control)
-
-    }
-
-    # 3. draw model parameters (conditional on factors and volatility)
-    Zmat <- get_zmat_fcast(f = f, n = n, t = t, s = s, Llist = Llist, rho = rho)
-    lambda <- draw_lambda_fcast(Xmat = Xmat, Ymat = Ymat, Zmat = Zmat, sigma = sigma,
-                             rho = rho, n = n, q = q, t = t, inventory = inventory,
-                             prior = priors$lambda)
-
-    # sigma conditions on the lambda just drawn
-    Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
-    sigma <- draw_sigma_fcast(Xmat = Xmat, Ymat = Ymat, Gmat = Gmat, f = f, n = n, t = t,
-                           inventory = inventory, rho = rho, sigma = sigma,
-                           prior = priors$sigma, control = control)
-    phi <- draw_phi_fcast(f = f, h = h, p = p, q = q, t = t, s = s, phi_old = phi)
-
-    # omega (the variance of h's own innovations) exists solely to draw the
-    # volatility PATH, so it is pointless when stochastic volatility is off.
-    if(stochastic_volatility) omega <- draw_omega_fcast(h, t, p, s, omega_old = omega,
-                                                        prior = priors$omega, control = control)
-
-    if(serial_correlation){
-      rho <- draw_rho_fcast(Xmat = Xmat, f = f, n = n, t = t, s = s, sigma = sigma,
-                         lambda = lambda, Llist = Llist, inventory = inventory,
-                         prior = priors$rho, control = control, tally = rho_tally)
-    }
+    st <- gibbs_sweep_fcast(list(f = f, lambda = lambda, phi = phi, sigma = sigma, rho = rho,
+                                 h = h, omega = omega, Xmat = Xmat, indicators = indicators),
+                            ctx)
+    f <- st$f; lambda <- st$lambda; phi <- st$phi; sigma <- st$sigma; rho <- st$rho
+    h <- st$h; omega <- st$omega; Xmat <- st$Xmat; indicators <- st$indicators
 
     # 4. track a fixed random subset of the augmented data as a convergence check
     check_sample <- Xmat[checks]
@@ -202,6 +170,94 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
                                          omega = omega, Xmat = Xmat,
                                          indicators = indicators)
   return(theta_out)
+
+}
+
+
+#' What one multi-factor sweep needs that does not change between sweeps
+#'
+#' @noRd
+sweep_context_fcast <- function(Ymat, q, n, t, p, s, inventory, Gmat_prealloc, priors,
+                                control, stochastic_volatility, serial_correlation){
+
+  list(Ymat = Ymat, q = q, n = n, t = t, p = p, s = s, inventory = inventory,
+       Gmat_prealloc = Gmat_prealloc, Llist = get_distributed_lags(inventory),
+       priors = priors, control = control,
+       stochastic_volatility = stochastic_volatility,
+       serial_correlation = serial_correlation,
+       # tally of rho stationarity-screen fallbacks, reported once after the chain
+       rho_tally = new_rho_tally(inventory$key))
+
+}
+
+
+#' One sweep of the multi-factor Gibbs sampler
+#'
+#' A function of its own, as [gibbs_sweep()] is for [ind_dfm()], so that
+#' `dev/geweke_fcast.R` tests the sampler's actual sequence of draws.
+#'
+#' @param state `f`, `lambda`, `phi`, `sigma`, `rho`, `h`, `omega`, `Xmat`,
+#'   `indicators`, in the sampler's own types.
+#' @param ctx From [sweep_context_fcast()].
+#'
+#' @return `state`, updated.
+#'
+#' @noRd
+gibbs_sweep_fcast <- function(state, ctx){
+
+  f <- state$f; lambda <- state$lambda; phi <- state$phi; sigma <- state$sigma
+  rho <- state$rho; h <- state$h; omega <- state$omega; Xmat <- state$Xmat
+  indicators <- state$indicators
+  Ymat <- ctx$Ymat; q <- ctx$q; n <- ctx$n; t <- ctx$t; p <- ctx$p; s <- ctx$s
+  Llist <- ctx$Llist; inventory <- ctx$inventory; priors <- ctx$priors
+  control <- ctx$control; Gmat_prealloc <- ctx$Gmat_prealloc
+
+  Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
+
+  # 0. augment data
+  Xmat <- draw_augmented_data_fcast(Ymat, Gmat, f, rho, sigma, n, t, return_sample = TRUE)
+
+  # 1. draw factors (conditional on model parameters)
+  f <- draw_factors_fcast(Xmat = Xmat, Gmat = Gmat, n = n, q = q, p = p, s = s, t = t,
+                          lambda = lambda, phi = phi, sigma = sigma, h = h, rho = rho)
+
+  # 2. draw stochastic volatility. The indicators are drawn directly before h,
+  # from the current f: Del Negro & Primiceri (2015), Algorithm 2.
+  if(ctx$stochastic_volatility){
+
+    indicators <- draw_indicators_fcast(h, f, phi, n, p, q, s, t, control)
+    h <- draw_volatility_fcast(f = f, phi = phi, n = n, q = q, p = p, s = s, t = t,
+                               omega = omega, indicators = indicators, Ymat = Ymat,
+                               control = control)
+
+  }
+
+  # 3. draw model parameters (conditional on factors and volatility)
+  Zmat <- get_zmat_fcast(f = f, n = n, t = t, s = s, Llist = Llist, rho = rho)
+  lambda <- draw_lambda_fcast(Xmat = Xmat, Ymat = Ymat, Zmat = Zmat, sigma = sigma,
+                              rho = rho, n = n, q = q, t = t, inventory = inventory,
+                              prior = priors$lambda)
+
+  # sigma conditions on the lambda just drawn
+  Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
+  sigma <- draw_sigma_fcast(Xmat = Xmat, Ymat = Ymat, Gmat = Gmat, f = f, n = n, t = t,
+                            inventory = inventory, rho = rho, sigma = sigma,
+                            prior = priors$sigma, control = control)
+  phi <- draw_phi_fcast(f = f, h = h, p = p, q = q, t = t, s = s, phi_old = phi)
+
+  # omega (the variance of h's own innovations) exists solely to draw the
+  # volatility PATH, so it is pointless when stochastic volatility is off.
+  if(ctx$stochastic_volatility) omega <- draw_omega_fcast(h, t, p, s, omega_old = omega,
+                                                          prior = priors$omega, control = control)
+
+  if(ctx$serial_correlation){
+    rho <- draw_rho_fcast(Xmat = Xmat, f = f, n = n, t = t, s = s, sigma = sigma,
+                          lambda = lambda, Llist = Llist, inventory = inventory,
+                          prior = priors$rho, control = control, tally = ctx$rho_tally)
+  }
+
+  list(f = f, lambda = lambda, phi = phi, sigma = sigma, rho = rho, h = h,
+       omega = omega, Xmat = Xmat, indicators = indicators)
 
 }
 
