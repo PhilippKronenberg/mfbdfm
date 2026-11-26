@@ -553,7 +553,11 @@ collapsed_rho_sigma <- function(e, e0, gaps, first, rho, draw_rho, c0, d0, prior
     mass <- mass/sum(mass)
     mass <- 0.999*mass + 0.001*width/sum(width)
 
-    cell <- sample.int(length(mass), 1L, prob = mass)
+    # inverse CDF in the grid's own order, not sample.int(prob = mass): that
+    # sorts the masses first, so two near-equal cells (+rho and -rho, when the
+    # data see rho only through an even power) swap places under rounding noise
+    # and the same uniform picks a different cell (#188, G5.9a)
+    cell <- min(findInterval(runif(1), cumsum(mass)) + 1L, length(mass))
     proposal <- edges[cell] + width[cell]*runif(1)
 
     old_cell <- findInterval(rho, edges, all.inside = TRUE)

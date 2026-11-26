@@ -23,11 +23,24 @@
   Now those series enter the factor draw through their own observations, their
   weeks are drawn given the factors, and their `rho`, `sigma` and q loadings
   are drawn from the observations with the weeks integrated out
-  (`draw_low_frequency_fcast()`). Results of `fcast_dfm()` change;
-  `ind_dfm()` is identical. A Geweke joint-distribution test of the
-  multi-factor sampler, `dev/geweke_fcast.R`, passes (max |z| 1.94 over 25
-  moments); with the paper's loading regressor swapped back in, it fails at
-  |z| = 429.
+  (`draw_low_frequency_fcast()`). Results of `fcast_dfm()` change. On the same
+  panel, three chains of 1,000 draws now give the latest nowcast an effective
+  sample size of 70 to 86 per chain, against 3 to 16 before. A Geweke
+  joint-distribution test of the multi-factor sampler, `dev/geweke_fcast.R`,
+  passes (max |z| 1.94 over 25 moments); with the paper's loading regressor
+  swapped back in, it fails at |z| = 429.
+
+* **The grid draw of a low-frequency series' `rho` no longer depends on the
+  order of near-equal probabilities** (#188). It used
+  `sample.int(prob = )`, which sorts the cell masses first, so two cells of
+  almost equal mass (`+rho` and `-rho`, when the data see `rho` only through an
+  even power) could swap places under rounding noise and the same uniform
+  number picked a different cell. The draw is now the inverse CDF in the grid's
+  own order: the same distribution and one uniform number as before, but
+  continuous in the masses. Found by the double-precision input-noise test of
+  `fcast_dfm()`, where one `rho` jumped by 0.09 between sweeps 40 and 45. Results
+  of `ind_dfm()` change by Monte Carlo noise wherever `serial_correlation =
+  TRUE`.
 
 * **`dfm_control("ind_dfm")` no longer has `sigma_max`** (#176). The
   measurement-error variance draws were clipped at 5, so wherever the cap bound
