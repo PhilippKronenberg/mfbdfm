@@ -162,6 +162,9 @@ mfbdfm_quality <- function(fit, exact = NULL, unexplained = NULL,
   NC <- d$nowcast
   latent <- which(apply(NC, 2, stats::sd)*400 > 1e-3)
   latent <- latent[latent <= length(fit$nowcast)]
+  # and not past the quarter of the last week with data: fcast_dfm() keeps the
+  # quarters that `extend` adds in fit$nowcast, and those are forecasts (#188)
+  latent <- latent[as.numeric(stats::time(fit$nowcast))[latent] <= last_data_time(fit) + 1e-9]
   nc_col <- if(length(latent)) max(latent) else NA_integer_
   if(!is.na(nc_col)) chain_checks("latest nowcast", NC[, nc_col]*400)
 
@@ -354,6 +357,7 @@ mfbdfm_quality_chains <- function(fits, ess_min = 400, mcse_max = 0.10, rhat_max
   NC1 <- D[[1]]$nowcast
   latent <- which(apply(NC1, 2, stats::sd)*400 > 1e-3)
   latent <- latent[latent <= length(fits[[1]]$nowcast)]
+  latent <- latent[as.numeric(stats::time(fits[[1]]$nowcast))[latent] <= last_data_time(fits[[1]]) + 1e-9]
   if(length(latent)){
     j <- max(latent)
     pooled("latest nowcast", lapply(D, function(d) d$nowcast[, j]*400))
@@ -400,4 +404,21 @@ mfbdfm_quality_chains <- function(fits, ess_min = 400, mcse_max = 0.10, rhat_max
   structure(out, class = c("mfbdfm_quality", "data.frame"),
             pass = !any(out$pass %in% FALSE))
 
+}
+
+
+#' Time of the last week with any observation
+#'
+#' `fit$data` is the prepared panel, zeros where a value is missing, and runs on
+#' past the data when the fit was extended. `Inf` when the fit carries no data,
+#' so that nothing is excluded (#188).
+#'
+#' @noRd
+last_data_time <- function(fit){
+  Y <- fit$data
+  if(is.null(Y)) return(Inf)
+  M <- as.matrix(Y)
+  r <- which(rowSums(M != 0 & !is.na(M)) > 0)
+  if(!length(r)) return(Inf)
+  as.numeric(stats::time(Y))[max(r)]
 }

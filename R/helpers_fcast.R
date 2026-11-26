@@ -348,6 +348,8 @@ run_evaluation_fcast <- function(rlist, Ymat, Gmat_prealloc, k, n, q, p, s, t, i
                                inventory = inventory,
                                target = target,
                                n = n, q = q, p = p, s = s, t = t,
+                               # the last week with any observation (#188)
+                               t_obs = max(c(1L, which(rowSums(as.matrix(Ymat) != 0) > 0))),
                                stochastic_volatility = stochastic_volatility,
                                control = control,
                                length_sample = length_sample,

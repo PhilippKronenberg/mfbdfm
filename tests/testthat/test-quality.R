@@ -158,3 +158,31 @@ test_that("a fcast_dfm() fit carries the target's recent weekly common component
   q <- mfbdfm_quality(fit)
   expect_true(all(c("latest week: ess", "latest 13 weeks: mcse") %in% q$check))
 })
+
+test_that("the quality gates grade the last quarter with data, not an extended forecast (#188)", {
+  data(data_ch_dataset_test, envir = environment())
+  target <- "ch.seco.gdp.real.gdp.ssa"
+  flows <- lapply(data_ch_dataset_test$flows[c(target, "SWISSMI", "FINANSW")],
+                  stats::window, start = 2019)
+  stocks <- lapply(data_ch_dataset_test$stocks[c("SWCONPRCE", "VIX")],
+                   stats::window, start = 2019)
+  set.seed(188)
+  fit <- suppressMessages(suppressWarnings(
+    fcast_dfm(flows = flows, stocks = stocks, target = target, q = 2, p = 1,
+              length_sample = 30, burn_in = 10, extend = 0.5, plots = FALSE)))
+
+  tl <- mfbdfm:::last_data_time(fit)
+  tq <- as.numeric(stats::time(fit$nowcast))
+  expect_lt(tl, max(stats::time(fit$data)))       # the panel runs past the data
+  expect_gt(max(tq), tl)                          # and so does fit$nowcast
+
+  # the gate's quarter: the latest one still estimated that starts by tl
+  NC <- fit$draws$nowcast
+  j <- max(which(apply(NC, 2, stats::sd)*400 > 1e-3 & seq_len(ncol(NC)) <= length(tq) &
+                   c(tq, rep(Inf, max(0, ncol(NC) - length(tq))))[seq_len(ncol(NC))] <= tl))
+  q <- mfbdfm_quality(fit)
+  expect_equal(q$value[q$check == "latest nowcast: ess"], mfbdfm:::ess_rank(NC[, j]*400))
+
+  # and the 13 weeks end at the last week with data
+  expect_equal(ncol(fit$draws$factor_recent), 13L)
+})

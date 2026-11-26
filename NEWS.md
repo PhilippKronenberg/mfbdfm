@@ -226,7 +226,10 @@
   parameter that compares across chains, and whether the chains find the same
   factors. `mfbdfm_quality()` now also checks the latest week and 13 weeks of a
   `fcast_dfm()` fit, through the target's weekly common component, which
-  `fit$draws$factor_recent` now carries for both models.
+  `fit$draws$factor_recent` now carries for both models. Both gates grade the
+  last quarter, and the last 13 weeks, that contain data: a `fcast_dfm()` fit
+  with `extend` keeps the quarters and weeks past the data, which are a
+  forecast.
 
 * **`ind_dfm(fat_tails = TRUE)`: Student-t measurement errors** (#180). Every
   series except `target` gets a variance multiplier `kappa ~ IG(nu/2, nu/2)` per
