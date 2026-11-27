@@ -103,7 +103,7 @@ at fit time and stored with the fit. None of it is moved by \code{type}.
 }
 
 \section{Factor outliers and a stationary volatility process}{
-With \code{ind_dfm(factor_outliers = TRUE)}, \code{factor_outliers = list(nu = 5)} sets
+With \code{factor_outliers = TRUE} in either model, \code{factor_outliers = list(nu = 5)} sets
 the degrees of freedom of the Student-t factor innovations.
 
 With \code{ind_dfm(sv_process = "ar1")}, the factor's log-volatility \code{h} reverts

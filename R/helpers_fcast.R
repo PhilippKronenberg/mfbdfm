@@ -277,7 +277,7 @@ run_evaluation_fcast <- function(rlist, Ymat, Gmat_prealloc, k, n, q, p, s, t, i
                            omega_draws = NULL,
                            control = dfm_control("fcast_dfm"),
                            length_sample = length(rlist),
-                           burn_in = 0, thinning = 1){
+                           burn_in = 0, thinning = 1, kappa = NULL){
 
   # gather factor draws
   f_draws <- lapply(rlist, function(rx){
@@ -303,7 +303,9 @@ run_evaluation_fcast <- function(rlist, Ymat, Gmat_prealloc, k, n, q, p, s, t, i
                     phi = th_rx$phi,
                     sigma = Diagonal(x = th_rx$sigma),
                     h = th_rx$h,
-                    rho = Diagonal(x = th_rx$rho))
+                    rho = Diagonal(x = th_rx$rho),
+                    # fat tails (#189): the plug-in 1/E[1/kappa] per cell
+                    kappa = kappa)
 
   })
 

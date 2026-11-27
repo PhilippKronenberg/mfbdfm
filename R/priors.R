@@ -73,7 +73,7 @@
 #'
 #' # Factor outliers and a stationary volatility process
 #'
-#' With `ind_dfm(factor_outliers = TRUE)`, `factor_outliers = list(nu = 5)` sets
+#' With `factor_outliers = TRUE` in either model, `factor_outliers = list(nu = 5)` sets
 #' the degrees of freedom of the Student-t factor innovations.
 #'
 #' With `ind_dfm(sv_process = "ar1")`, the factor's log-volatility `h` reverts
@@ -226,7 +226,13 @@ priors_fcast_dfm <- function(type){
     # tunable
     sigma  = list(c0 = 3, d0 = 1e-9),
     rho    = list(r0 = 0, R0 = NULL),   # NULL -> 1 / t
-    omega  = list(c0 = 3, d0 = 1)
+    omega  = list(c0 = 3, d0 = 1),
+    # degrees of freedom of the Student-t factor innovations, used only with
+    # fcast_dfm(factor_outliers = TRUE) (#189)
+    factor_outliers = list(nu = 5),
+    # degrees of freedom of the Student-t measurement errors, used only with
+    # fcast_dfm(fat_tails = TRUE) (#189), as kappa in ind_dfm() (#180)
+    kappa = list(nu = 5)
   )
 
   switch(type,
