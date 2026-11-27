@@ -128,6 +128,14 @@
 
 ## New features
 
+* **`dfm_control(scale_exclude = c(from, to))`** (#190), experimental, for both
+  models: each series' mean and standard deviation, which both models
+  standardise by, are computed without that period, though its data are still
+  used. `c(2020, 2021.5)` keeps the COVID-19 swings from setting the scale that
+  every other period is measured in. `create_inventory()` gains the same
+  argument, and `run_wai_adj()` gains `control`, passed to `ind_dfm()`. The
+  default `NULL` reproduces earlier fits exactly.
+
 * **`ind_dfm(fat_tails = TRUE)`: Student-t measurement errors** (#180). Every
   series except `target` gets a variance multiplier `kappa ~ IG(nu/2, nu/2)` per
   observation, drawn from the data, so an observation far from what the factor

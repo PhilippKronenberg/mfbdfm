@@ -163,6 +163,16 @@
 #' and `omega_max`; the parity rule is about the same *concept* in both models,
 #' and this concept does not exist there.
 #'
+#' # Standardisation
+#'
+#' Both models standardise every series by its own mean and standard deviation
+#' before fitting ([create_inventory()]). `scale_exclude`, default `NULL`,
+#' leaves a period out of those two moments: `c(2020, 2021.5)` computes them
+#' without January 2020 to June 2021, so the COVID-19 swings do not set the
+#' scale that every other period is measured in. The data in that period are
+#' still used for estimation. Experimental (#190); `NULL` reproduces earlier
+#' fits exactly.
+#'
 #' # Verbosity
 #'
 #' `verbose = FALSE` silences both the progress `message()`s and the
@@ -344,7 +354,10 @@ control_defaults <- function(model){
     # the sampler draws its own initial state from whatever stream the caller
     # has, which is why a default fit is bit-identical to a pre-#117 one.
     seed = NULL,
-    starting_values = NULL
+    starting_values = NULL,
+    # a period left out of each series' standardisation moments, c(from, to)
+    # in decimal years, half-open (#190); NULL = the whole series, as before
+    scale_exclude = NULL
   )
 
   if(model == "ind_dfm"){
@@ -417,6 +430,13 @@ validate_control <- function(ctrl){
   count("rho_max_tries")
   count("rotation_max_iter")
   count("rotation_init_max_iter")
+
+  se <- ctrl$scale_exclude
+  if(!is.null(se) && (!is.numeric(se) || length(se) != 2 || any(!is.finite(se)) ||
+                      se[1] >= se[2])){
+    stop("`scale_exclude` must be NULL or c(from, to) in decimal years with ",
+         "from < to, not ", deparse(se), ".", call. = FALSE)
+  }
 
   if(!is.null(ctrl$rho_fallback) && ctrl$rho_fallback >= ctrl$rho_max){
     stop("`rho_fallback` (", ctrl$rho_fallback, ") must be smaller than ",

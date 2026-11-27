@@ -18,7 +18,8 @@ run_wai_adj(
   serial_correlation = TRUE,
   fat_tails = FALSE,
   output_dir = NULL,
-  extend_to = NULL
+  extend_to = NULL,
+  control = NULL
 )
 }
 \arguments{
@@ -79,6 +80,10 @@ where the observed data ends. The nowcast is cut, as without it, at the
 quarter after the last published GDP; the padding only guarantees that
 quarter is there, which without it happens only once the data covers the
 whole quarter.}
+
+\item{control}{Optional settings from \code{\link[=dfm_control]{dfm_control()}}, passed to
+\code{\link[=ind_dfm]{ind_dfm()}}, e.g. \code{dfm_control("ind_dfm", verbose = FALSE)} for a quiet
+fit or \code{scale_exclude} (#190).}
 }
 \value{
 Invisibly, the windowed \code{ind_dfm} fit object.
