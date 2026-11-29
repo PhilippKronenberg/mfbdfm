@@ -75,6 +75,9 @@ run_ar <- function(flows, stocks, target, date, dataset_used, stochastic_volatil
 #'   quarter after the last published GDP; the padding only guarantees that
 #'   quarter is there, which without it happens only once the data covers the
 #'   whole quarter.
+#' @param control Optional settings from [dfm_control()], passed to
+#'   [ind_dfm()], e.g. `dfm_control("ind_dfm", verbose = FALSE)` for a quiet
+#'   fit or `scale_exclude` (#190).
 #'
 #' @details
 #' Every modelling argument is passed straight through to [ind_dfm()], and the
@@ -114,7 +117,8 @@ run_wai_adj <- function(flows, stocks, target, date, dataset_used,
                         length_sample = 5000, burn_in = 1000, thinning = 1,
                         stochastic_volatility = TRUE, serial_correlation = TRUE,
                         fat_tails = FALSE,
-                        output_dir = NULL, extend_to = NULL){
+                        output_dir = NULL, extend_to = NULL,
+                        control = NULL){
 
   if(!is.null(extend_to) &&
      (!is.numeric(extend_to) || length(extend_to) != 1L || !is.finite(extend_to))){
@@ -133,7 +137,8 @@ run_wai_adj <- function(flows, stocks, target, date, dataset_used,
                  extend_to = extend_to,
                  stochastic_volatility = stochastic_volatility,
                  serial_correlation = serial_correlation,
-                 fat_tails = fat_tails)
+                 fat_tails = fat_tails,
+                 control = control)
 
   # trim_to() rather than window(): the requested end is often past the series,
   # where window() leaves it untouched but warns "'end' value not changed".

@@ -8,6 +8,9 @@
 #'   `NULL` for a model with no flow variables.
 #' @param stocks Named list of `ts` objects treated as stock variables, or
 #'   `NULL` for a model with no stock variables.
+#' @param scale_exclude `NULL`, or `c(from, to)` in decimal years: the
+#'   observations dated in `[from, to)` are left out of `mean` and `sd`, though
+#'   not out of the data (#190). See `scale_exclude` in [dfm_control()].
 #'
 #' @return A data frame with one row per series and columns `key` (series
 #'   name), `type` (factor, `"flow"` or `"stock"`), `freq` (observations
@@ -18,11 +21,27 @@
 #' inv <- create_inventory(flows = data_ch_dataset_test$flows,
 #'                         stocks = data_ch_dataset_test$stocks)
 #' head(inv)
+#' # the same moments without 2020 to mid-2021
+#' head(create_inventory(flows = data_ch_dataset_test$flows,
+#'                       stocks = data_ch_dataset_test$stocks,
+#'                       scale_exclude = c(2020, 2021.5)))
 #'
 #' @family data preparation functions
-#' @importFrom stats frequency sd
+#' @importFrom stats frequency sd time
 #' @export
-create_inventory <- function(flows, stocks){
+create_inventory <- function(flows, stocks, scale_exclude = NULL){
+
+  # the values the moments are taken over: all of them, or all outside the
+  # excluded window. A series with nothing left outside it keeps all.
+  kept <- function(x){
+    if(is.null(scale_exclude)) return(x)
+    tt <- as.numeric(time(x))
+    keep <- !(tt >= scale_exclude[1] & tt < scale_exclude[2])
+    v <- as.numeric(x)[keep]
+    if(sum(!is.na(v)) < 2) x else v
+  }
+  mom_mean <- function(x) mean(kept(x), na.rm = TRUE)
+  mom_sd <- function(x) sd(kept(x), na.rm = TRUE)
 
   # construct inventory of time series. Each block is skipped entirely when
   # that side is NULL, so a model can be specified with flows only or stocks
@@ -34,8 +53,8 @@ create_inventory <- function(flows, stocks){
     df_flows <- data.frame("key" = as.character(names(flows)),
                            "type" = factor("flow", levels = c("stock","flow")),
                            "freq" = sapply(flows, frequency),
-                           "mean" = sapply(flows, mean, na.rm=TRUE),
-                           "sd" = sapply(flows, sd, na.rm=TRUE),
+                           "mean" = sapply(flows, mom_mean),
+                           "sd" = sapply(flows, mom_sd),
                            stringsAsFactors = FALSE,
                            row.names = NULL)
   }
@@ -46,8 +65,8 @@ create_inventory <- function(flows, stocks){
     df_stocks <- data.frame("key" = names(stocks),
                             "type" = factor("stock", levels = c("stock","flow")),
                             "freq" = sapply(stocks, frequency),
-                            "mean" = sapply(stocks, mean, na.rm=TRUE),
-                            "sd" = sapply(stocks, sd, na.rm=TRUE),
+                            "mean" = sapply(stocks, mom_mean),
+                            "sd" = sapply(stocks, mom_sd),
                             stringsAsFactors = FALSE,
                             row.names = NULL)
   }

@@ -186,6 +186,16 @@ and \code{omega_max}; the parity rule is about the same \emph{concept} in both m
 and this concept does not exist there.
 }
 
+\section{Standardisation}{
+Both models standardise every series by its own mean and standard deviation
+before fitting (\code{\link[=create_inventory]{create_inventory()}}). \code{scale_exclude}, default \code{NULL},
+leaves a period out of those two moments: \code{c(2020, 2021.5)} computes them
+without January 2020 to June 2021, so the COVID-19 swings do not set the
+scale that every other period is measured in. The data in that period are
+still used for estimation. \code{NULL} reproduces earlier fits exactly; the
+published WAI uses \code{c(2020, 2021.5)} (#190).
+}
+
 \section{Verbosity}{
 \code{verbose = FALSE} silences both the progress \code{message()}s and the
 \code{utils::txtProgressBar}. The progress bar writes with \code{cat()}, so

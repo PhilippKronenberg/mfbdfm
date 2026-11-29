@@ -429,7 +429,8 @@ ind_dfm <- function(flows = NULL,
   }
 
   # create an inventory of the time series involved
-  inventory <- create_inventory(flows = flows, stocks = stocks)
+  inventory <- create_inventory(flows = flows, stocks = stocks,
+                                scale_exclude = control$scale_exclude)
 
   # import and transform data
   Ymat <- prepare_data(flows = flows,

@@ -4,7 +4,7 @@
 \alias{create_inventory}
 \title{Build an inventory of the model input series}
 \usage{
-create_inventory(flows, stocks)
+create_inventory(flows, stocks, scale_exclude = NULL)
 }
 \arguments{
 \item{flows}{Named list of \code{ts} objects treated as flow variables, or
@@ -12,6 +12,10 @@ create_inventory(flows, stocks)
 
 \item{stocks}{Named list of \code{ts} objects treated as stock variables, or
 \code{NULL} for a model with no stock variables.}
+
+\item{scale_exclude}{\code{NULL}, or \code{c(from, to)} in decimal years: the
+observations dated in \verb{[from, to)} are left out of \code{mean} and \code{sd}, though
+not out of the data (#190). See \code{scale_exclude} in \code{\link[=dfm_control]{dfm_control()}}.}
 }
 \value{
 A data frame with one row per series and columns \code{key} (series
@@ -28,6 +32,10 @@ data(data_ch_dataset_test)
 inv <- create_inventory(flows = data_ch_dataset_test$flows,
                         stocks = data_ch_dataset_test$stocks)
 head(inv)
+# the same moments without 2020 to mid-2021
+head(create_inventory(flows = data_ch_dataset_test$flows,
+                      stocks = data_ch_dataset_test$stocks,
+                      scale_exclude = c(2020, 2021.5)))
 
 }
 \seealso{

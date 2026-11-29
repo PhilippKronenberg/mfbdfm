@@ -223,3 +223,29 @@ test_that("get_gmat has no middle lag blocks for a single-frequency panel (#147)
   expect_equal(dim(Gmat), c(n*(t - 1L), t))
   expect_true(all(is.finite(as.matrix(Gmat))))
 })
+
+test_that("create_inventory() can leave a period out of the moments (#190)", {
+  data(data_ch_dataset_test, envir = environment())
+  fl <- data_ch_dataset_test$flows[1:3]
+  a <- create_inventory(flows = fl, stocks = NULL)
+  b <- create_inventory(flows = fl, stocks = NULL, scale_exclude = c(2020, 2021.5))
+  expect_identical(a[, c("key", "type", "freq")], b[, c("key", "type", "freq")])
+  x <- fl[[1]]; tt <- as.numeric(time(x)); keep <- !(tt >= 2020 & tt < 2021.5)
+  expect_equal(b$sd[1], stats::sd(as.numeric(x)[keep], na.rm = TRUE))
+  expect_equal(b$mean[1], mean(as.numeric(x)[keep], na.rm = TRUE))
+  # NULL is the whole series, exactly
+  expect_identical(a, create_inventory(flows = fl, stocks = NULL, scale_exclude = NULL))
+  expect_error(dfm_control("ind_dfm", scale_exclude = c(2021, 2020)), "scale_exclude")
+  expect_error(dfm_control("fcast_dfm", scale_exclude = 2020), "scale_exclude")
+})
+
+test_that("ind_dfm() standardises with scale_exclude and still runs (#190)", {
+  set.seed(190)
+  fit <- suppressMessages(ind_dfm(mfbdfm_example_data, length_sample = 20, burn_in = 5,
+                                  control = dfm_control("ind_dfm", verbose = FALSE,
+                                                        scale_exclude = c(2020, 2021.5))))
+  inv <- create_inventory(flows = mfbdfm_example_data$flows, stocks = mfbdfm_example_data$stocks,
+                          scale_exclude = c(2020, 2021.5))
+  expect_equal(fit$inventory$sd, inv$sd[match(fit$inventory$key, inv$key)])
+  expect_true(all(is.finite(fit$nowcast)))
+})
