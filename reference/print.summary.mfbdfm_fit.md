@@ -162,6 +162,7 @@ summary(fit)          # dispatches here
 #>   keep_factor_draws        FALSE     
 #>   seed                     NULL      
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
 #>   keep_burn_in             FALSE     
 #> 

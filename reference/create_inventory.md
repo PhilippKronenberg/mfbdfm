@@ -8,7 +8,7 @@ deviation used for standardization in
 ## Usage
 
 ``` r
-create_inventory(flows, stocks)
+create_inventory(flows, stocks, scale_exclude = NULL)
 ```
 
 ## Arguments
@@ -22,6 +22,13 @@ create_inventory(flows, stocks)
 
   Named list of `ts` objects treated as stock variables, or `NULL` for a
   model with no stock variables.
+
+- scale_exclude:
+
+  `NULL`, or `c(from, to)` in decimal years: the observations dated in
+  `[from, to)` are left out of `mean` and `sd`, though not out of the
+  data (#190). See `scale_exclude` in
+  [`dfm_control()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_control.md).
 
 ## Value
 
@@ -50,4 +57,15 @@ head(inv)
 #> 4                      SWISSMI flow   48 1.166533e-03 0.01726364
 #> 5         oev_freq_hardbruecke flow   48 5.283703e-04 0.15218650
 #> 6                  oev_freq_hb flow   48 7.679032e-05 0.01836277
+# the same moments without 2020 to mid-2021
+head(create_inventory(flows = data_ch_dataset_test$flows,
+                      stocks = data_ch_dataset_test$stocks,
+                      scale_exclude = c(2020, 2021.5)))
+#>                            key type freq          mean          sd
+#> 1 ch.fso.rtt.ind.r.noga0801.sa flow   12  1.097927e-03 0.013843477
+#> 2                      FINANSW flow   48  7.751657e-04 0.022699266
+#> 3                      INDUSSW flow   48  8.308985e-04 0.023359436
+#> 4                      SWISSMI flow   48  1.146737e-03 0.017066179
+#> 5         oev_freq_hardbruecke flow   48 -1.396981e-04 0.149942289
+#> 6                  oev_freq_hb flow   48  8.030682e-06 0.009364227
 ```

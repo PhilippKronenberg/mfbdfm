@@ -226,6 +226,18 @@ model does not have is an error, as with `phi_sum_max` and `omega_max`;
 the parity rule is about the same *concept* in both models, and this
 concept does not exist there.
 
+## Standardisation
+
+Both models standardise every series by its own mean and standard
+deviation before fitting
+([`create_inventory()`](https://philippkronenberg.github.io/mfbdfm/reference/create_inventory.md)).
+`scale_exclude`, default `NULL`, leaves a period out of those two
+moments: `c(2020, 2021.5)` computes them without January 2020 to June
+2021, so the COVID-19 swings do not set the scale that every other
+period is measured in. The data in that period are still used for
+estimation. `NULL` reproduces earlier fits exactly; the published WAI
+uses `c(2020, 2021.5)` (#190).
+
 ## Verbosity
 
 `verbose = FALSE` silences both the progress
@@ -327,6 +339,7 @@ dfm_control("fcast_dfm")
 #>   keep_factor_draws        FALSE     
 #>   seed                     NULL      
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   omega_max                1         
 #>   rotation_criterion       "mean"    
 #>   rotation_tol             1e-09     
@@ -352,6 +365,7 @@ dfm_control("fcast_dfm", strict = TRUE)
 #>   keep_factor_draws        FALSE     
 #>   seed                     NULL      
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   omega_max                1         
 #>   rotation_criterion       "sum"       (default "mean")
 #>   rotation_tol             1e-09     
@@ -374,6 +388,7 @@ dfm_control("fcast_dfm", rotation_criterion = "sum", rotation_tol = 1e-10)
 #>   keep_factor_draws        FALSE     
 #>   seed                     NULL      
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   omega_max                1         
 #>   rotation_criterion       "sum"       (default "mean")
 #>   rotation_tol             1e-10       (default 1e-09)
@@ -394,6 +409,7 @@ dfm_control("ind_dfm", rho_max_tries = 20)
 #>   keep_factor_draws        FALSE     
 #>   seed                     NULL      
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
 #>   keep_burn_in             FALSE     
 
@@ -411,6 +427,7 @@ dfm_control("ind_dfm", verbose = FALSE)
 #>   keep_factor_draws        FALSE     
 #>   seed                     NULL      
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
 #>   keep_burn_in             FALSE     
 
@@ -428,6 +445,7 @@ dfm_control("ind_dfm", keep_factor_draws = TRUE, keep_burn_in = TRUE)
 #>   keep_factor_draws        TRUE        (default FALSE)
 #>   seed                     NULL      
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
 #>   keep_burn_in             TRUE        (default FALSE)
 
@@ -445,6 +463,7 @@ dfm_control("ind_dfm", seed = 2026)
 #>   keep_factor_draws        FALSE     
 #>   seed                     2026        (default NULL)
 #>   starting_values          NULL      
+#>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
 #>   keep_burn_in             FALSE     
 dfm_control("ind_dfm", starting_values = list(phi = 0.5))
@@ -460,6 +479,7 @@ dfm_control("ind_dfm", starting_values = list(phi = 0.5))
 #>   keep_factor_draws        FALSE     
 #>   seed                     NULL      
 #>   starting_values          <phi>       (default NULL)
+#>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
 #>   keep_burn_in             FALSE     
 ```

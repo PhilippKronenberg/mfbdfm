@@ -22,7 +22,8 @@ run_wai_adj(
   serial_correlation = TRUE,
   fat_tails = FALSE,
   output_dir = NULL,
-  extend_to = NULL
+  extend_to = NULL,
+  control = NULL
 )
 ```
 
@@ -116,6 +117,15 @@ run_wai_adj(
   it, at the quarter after the last published GDP; the padding only
   guarantees that quarter is there, which without it happens only once
   the data covers the whole quarter.
+
+- control:
+
+  Optional settings from
+  [`dfm_control()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_control.md),
+  passed to
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md),
+  e.g. `dfm_control("ind_dfm", verbose = FALSE)` for a quiet fit or
+  `scale_exclude` (#190).
 
 ## Value
 

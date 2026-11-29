@@ -234,6 +234,16 @@ and <code>omega_max</code>; the parity rule is about the same <em>concept</em> i
 and this concept does not exist there.</p>
     </div>
     <div class="section level2">
+    <h2 id="standardisation">Standardisation<a class="anchor" aria-label="anchor" href="#standardisation"></a></h2>
+    <p>Both models standardise every series by its own mean and standard deviation
+before fitting (<code><a href="create_inventory.html">create_inventory()</a></code>). <code>scale_exclude</code>, default <code>NULL</code>,
+leaves a period out of those two moments: <code>c(2020, 2021.5)</code> computes them
+without January 2020 to June 2021, so the COVID-19 swings do not set the
+scale that every other period is measured in. The data in that period are
+still used for estimation. <code>NULL</code> reproduces earlier fits exactly; the
+published WAI uses <code>c(2020, 2021.5)</code> (#190).</p>
+    </div>
+    <div class="section level2">
     <h2 id="verbosity">Verbosity<a class="anchor" aria-label="anchor" href="#verbosity"></a></h2>
     <p><code>verbose = FALSE</code> silences both the progress <code><a href="https://rdrr.io/r/base/message.html" class="external-link">message()</a></code>s and the
 <code><a href="https://rdrr.io/r/utils/txtProgressBar.html" class="external-link">utils::txtProgressBar</a></code>. The progress bar writes with <code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code>, so
@@ -313,6 +323,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        FALSE     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          NULL      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   omega_max                1         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rotation_criterion       "mean"    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rotation_tol             1e-09     </span>
@@ -338,6 +349,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        FALSE     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          NULL      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   omega_max                1         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rotation_criterion       "sum"       (default "mean")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rotation_tol             1e-09     </span>
@@ -360,6 +372,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        FALSE     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          NULL      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   omega_max                1         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rotation_criterion       "sum"       (default "mean")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rotation_tol             1e-10       (default 1e-09)</span>
@@ -380,6 +393,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        FALSE     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          NULL      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
 <span class="r-in"><span></span></span>
@@ -397,6 +411,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        FALSE     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          NULL      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
 <span class="r-in"><span></span></span>
@@ -414,6 +429,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        TRUE        (default FALSE)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          NULL      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             TRUE        (default FALSE)</span>
 <span class="r-in"><span></span></span>
@@ -431,6 +447,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        FALSE     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     2026        (default NULL)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          NULL      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
 <span class="r-in"><span><span class="fu">dfm_control</span><span class="op">(</span><span class="st">"ind_dfm"</span>, starting_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>phi <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -446,6 +463,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_factor_draws        FALSE     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed                     NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   starting_values          &lt;phi&gt;       (default NULL)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   scale_exclude            NULL      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
 <span class="r-in"><span></span></span>

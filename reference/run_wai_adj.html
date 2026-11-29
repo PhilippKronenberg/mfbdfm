@@ -64,7 +64,8 @@ evaluation date.</p>
 <span>  serial_correlation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  fat_tails <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  extend_to <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  extend_to <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  control <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -156,6 +157,12 @@ where the observed data ends. The nowcast is cut, as without it, at the
 quarter after the last published GDP; the padding only guarantees that
 quarter is there, which without it happens only once the data covers the
 whole quarter.</p></dd>
+
+
+<dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
+<dd><p>Optional settings from <code><a href="dfm_control.html">dfm_control()</a></code>, passed to
+<code><a href="ind_dfm.html">ind_dfm()</a></code>, e.g. <code>dfm_control("ind_dfm", verbose = FALSE)</code> for a quiet
+fit or <code>scale_exclude</code> (#190).</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -50,7 +50,7 @@ deviation used for standardization in <code><a href="prepare_data.html">prepare_
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">create_inventory</span><span class="op">(</span><span class="va">flows</span>, <span class="va">stocks</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">create_inventory</span><span class="op">(</span><span class="va">flows</span>, <span class="va">stocks</span>, scale_exclude <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -65,6 +65,12 @@ deviation used for standardization in <code><a href="prepare_data.html">prepare_
 <dt id="arg-stocks">stocks<a class="anchor" aria-label="anchor" href="#arg-stocks"></a></dt>
 <dd><p>Named list of <code>ts</code> objects treated as stock variables, or
 <code>NULL</code> for a model with no stock variables.</p></dd>
+
+
+<dt id="arg-scale-exclude">scale_exclude<a class="anchor" aria-label="anchor" href="#arg-scale-exclude"></a></dt>
+<dd><p><code>NULL</code>, or <code>c(from, to)</code> in decimal years: the
+observations dated in <code>[from, to)</code> are left out of <code>mean</code> and <code>sd</code>, though
+not out of the data (#190). See <code>scale_exclude</code> in <code><a href="dfm_control.html">dfm_control()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -94,6 +100,17 @@ per year), <code>mean</code> and <code>sd</code> (moments of the raw series, NA-
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4                      SWISSMI flow   48 1.166533e-03 0.01726364</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5         oev_freq_hardbruecke flow   48 5.283703e-04 0.15218650</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6                  oev_freq_hb flow   48 7.679032e-05 0.01836277</span>
+<span class="r-in"><span><span class="co"># the same moments without 2020 to mid-2021</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">create_inventory</span><span class="op">(</span>flows <span class="op">=</span> <span class="va">data_ch_dataset_test</span><span class="op">$</span><span class="va">flows</span>,</span></span>
+<span class="r-in"><span>                      stocks <span class="op">=</span> <span class="va">data_ch_dataset_test</span><span class="op">$</span><span class="va">stocks</span>,</span></span>
+<span class="r-in"><span>                      scale_exclude <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">2021.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                            key type freq          mean          sd</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 ch.fso.rtt.ind.r.noga0801.sa flow   12  1.097927e-03 0.013843477</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                      FINANSW flow   48  7.751657e-04 0.022699266</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                      INDUSSW flow   48  8.308985e-04 0.023359436</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                      SWISSMI flow   48  1.146737e-03 0.017066179</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         oev_freq_hardbruecke flow   48 -1.396981e-04 0.149942289</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                  oev_freq_hb flow   48  8.030682e-06 0.009364227</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

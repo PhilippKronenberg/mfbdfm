@@ -197,6 +197,23 @@
 
 ### New features
 
+- **`dfm_control(scale_exclude = c(from, to))`**
+  ([\#190](https://github.com/PhilippKronenberg/mfbdfm/issues/190)), for
+  both models: each series’ mean and standard deviation, which both
+  models standardise by, are computed without that period, though its
+  data are still used. `c(2020, 2021.5)` keeps the COVID-19 swings from
+  setting the scale that every other period is measured in.
+  [`create_inventory()`](https://philippkronenberg.github.io/mfbdfm/reference/create_inventory.md)
+  gains the same argument, and
+  [`run_wai_adj()`](https://philippkronenberg.github.io/mfbdfm/reference/run_wai_adj.md)
+  gains `control`, passed to
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
+  The default `NULL` reproduces earlier fits exactly. The published WAI
+  uses `c(2020, 2021.5)`: on the same data and seed it nearly halves the
+  week-to-week changes of the weekly path and narrows its bands by a
+  third, with the same pseudo real-time accuracy (RMSE ratio 1.03 over
+  40 dates).
+
 - **`ind_dfm(fat_tails = TRUE)`: Student-t measurement errors**
   ([\#180](https://github.com/PhilippKronenberg/mfbdfm/issues/180)).
   Every series except `target` gets a variance multiplier
