@@ -170,8 +170,8 @@
 #' leaves a period out of those two moments: `c(2020, 2021.5)` computes them
 #' without January 2020 to June 2021, so the COVID-19 swings do not set the
 #' scale that every other period is measured in. The data in that period are
-#' still used for estimation. Experimental (#190); `NULL` reproduces earlier
-#' fits exactly.
+#' still used for estimation. `NULL` reproduces earlier fits exactly; the
+#' published WAI uses `c(2020, 2021.5)` (#190).
 #'
 #' # Verbosity
 #'
