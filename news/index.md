@@ -4,6 +4,23 @@
 
 ### Breaking changes
 
+- **[`daily2weekly()`](https://philippkronenberg.github.io/mfbdfm/reference/daily2weekly.md)
+  uses the paper’s weeks: days 1-7, 8-14, 15-21 and 22 to the end of the
+  month**
+  ([\#192](https://github.com/PhilippKronenberg/mfbdfm/issues/192)).
+  Kronenberg (2026) describes the aggregation that way, but the code,
+  from the paper’s own first version on, indexed days by
+  `year + (month - 1)/12 + day/365`, which put the boundaries at days
+  7.6, 15.2 and 22.8: weeks 1-7, 8-15, 16-22 and 23-30, with the 31st
+  averaged into the next month’s first week. Every series aggregated
+  from daily or weekly data changes slightly, and so do the names
+  [`get_real_time_gdp_vintages()`](https://philippkronenberg.github.io/mfbdfm/reference/get_real_time_gdp_vintages.md)
+  gives vintages released on the 15th, the 22nd or the 31st. A slot’s
+  decimal time is unchanged, so
+  [`dec2week()`](https://philippkronenberg.github.io/mfbdfm/reference/dec2week.md)
+  and the shipped datasets are not affected. `plyr` is no longer a
+  dependency; `round_any()` was its only use.
+
 - **`dfm_control("ind_dfm")` no longer has `sigma_max`**
   ([\#176](https://github.com/PhilippKronenberg/mfbdfm/issues/176)). The
   measurement-error variance draws were clipped at 5, so wherever the

@@ -319,7 +319,7 @@ d <- mfbdfm_data(
 d$meta
 #>    series  type frequency n_obs       ac1      df_t frequency_in
 #> 1 monthly stock        12    36 0.2041141 -4.763240           NA
-#> 2  weekly  flow        48   146 0.2473907 -9.288293           52
+#> 2  weekly  flow        48   146 0.2278181 -9.484421           52
 
 # a flow handed over in levels is named by print(), not silently accepted
 set.seed(1)

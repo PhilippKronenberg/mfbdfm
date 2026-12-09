@@ -807,6 +807,33 @@ published figures are not reproducible from it, so that nobody later
   April 2020. Whether the papers’ datasets carry this has not been
   checked.
 
+- **The papers’ code did not use the weeks the paper describes (#192,
+  fixed).** Kronenberg (2026) splits each month into days 1-7, 8-14,
+  15-21 and 22 to the end of the month. Its code, from wai_ind’s first
+  commit `bf70d7e` (2024-06-13), assigned days with
+  `floor(48*(year + (month-1)/12 + day/365))`, which gives 1-7, 8-15,
+  16-22, 23-30 and puts the 31st into the next month’s first week.
+  `week48_slot()` (`R/date-utils.R`) now implements the paper’s text and
+  is used by
+  [`daily2weekly()`](https://philippkronenberg.github.io/mfbdfm/reference/daily2weekly.md)
+  and the vintage names in
+  [`get_real_time_gdp_vintages()`](https://philippkronenberg.github.io/mfbdfm/reference/get_real_time_gdp_vintages.md).
+  The
+  [`dec2week()`](https://philippkronenberg.github.io/mfbdfm/reference/dec2week.md)
+  labels (7/14/21/28) did not change.
+
+  - **Size, measured on the production panel** (2026-12-08, data to
+    2026-11-30, GDP vintage 2026-12-01, 20000 draws, the same seed):
+    monthly and quarterly inputs identical, weekly inputs correlate
+    0.92-0.98 with the old ones. The output barely moves: weekly WAI
+    correlation 1.000 with the old one, sd ratio 1.001, mean absolute
+    difference 0.05 pp. The largest differences are in spring 2020, up
+    to 2.4 pp. In the latest weeks they are at most 0.15 pp, and the
+    2026q4 nowcast moved from 2.12 to 2.14. These differences are about
+    the size of the chain’s Monte Carlo error.
+  - **Do not restore the old formula** because it reproduces the paper’s
+    numbers.
+
 - **`phi` was transposed on unpacking (#66, fixed).**
   `list2theta_fcast()` packs each `q x q` VAR block column-major;
   `theta2list_fcast()` read the whole `phi` region back with
