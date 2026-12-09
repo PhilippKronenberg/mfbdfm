@@ -291,9 +291,7 @@ test_that("weekly series are converted via daily, giving every slot even support
   expect_equal(max(zoo::index(z)), ends[157])
   expect_equal(min(zoo::index(z)), ends[1] - 6)
 
-  slot_of <- function(dt) plyr::round_any(
-    as.numeric(format(dt, "%Y")) + (as.numeric(format(dt, "%m")) - 1)/12 +
-      as.numeric(format(dt, "%d"))/365, accuracy = 1/48, f = floor)
+  slot_of <- week48_slot
 
   # lumpy before, evenly supported after
   expect_setequal(names(table(table(slot_of(ends)))), c("1", "2"))
@@ -302,8 +300,8 @@ test_that("weekly series are converted via daily, giving every slot even support
   # On a linear ramp the correct constant rate is 52/48 per slot. Asserted as an
   # improvement over the direct route rather than against an absolute threshold,
   # since the residual unevenness comes from the 48-grid itself: daily2weekly()
-  # indexes on (month-1)/12 + day/365, which gives 12 slots per calendar month
-  # regardless of its length, so a short month's last slot is 6 days not 8.
+  # splits every month into days 1-7, 8-14, 15-21 and 22-end, so a month's
+  # last slot has 7 to 10 days.
   d <- suppressMessages(mfbdfm_data(list(w = x),
                                     data.frame(series = "w", type = "flow",
                                                stringsAsFactors = FALSE)))
@@ -314,8 +312,10 @@ test_that("weekly series are converted via daily, giving every slot even support
   dev_direct <- abs(interior(diff(as.numeric(direct))) - 52/48)
 
   expect_equal(mean(interior(diff(as.numeric(d$flows$w)))), 52/48, tolerance = 0.02)
-  expect_lt(max(dev_via), max(dev_direct))            # 0.18 vs 0.42
-  expect_lt(stats::median(dev_via), stats::median(dev_direct))
+  expect_lt(max(dev_via), max(dev_direct))            # 0.22 vs 0.42
+  # mean, not median: with the paper's weeks (#192) both medians are 1/12, the
+  # step between a 7-day and an 8-day slot, which neither route can remove
+  expect_lt(mean(dev_via), mean(dev_direct))          # 0.093 vs 0.140
 })
 
 
@@ -332,11 +332,12 @@ test_that("`aggregate` selects how days sharing a slot are combined", {
   # dividing) the value, mean is 1 in EVERY slot including the partial ones -
   # the overlap-weighted average of a constant is that constant, which is the
   # property that makes mean the right default for a rate. sum instead counts
-  # days, so it reports each slot's width (6-8 in the interior), and the total
-  # equals the number of days covered.
+  # days, so it reports each slot's width (7-10 in the interior: days 1-7,
+  # 8-14, 15-21 and 22-end, #192, less one where 52 weeks of 7 days leave a day
+  # of the year uncovered), and the total equals the number of days covered.
   expect_true(all(stats::na.omit(as.numeric(a$flows$w)) == 1))
   mid <- function(v) v[-c(1, length(v))]
-  expect_true(all(mid(stats::na.omit(as.numeric(b$flows$w))) %in% 6:8))
+  expect_true(all(mid(stats::na.omit(as.numeric(b$flows$w))) %in% 6:10))
   expect_equal(sum(b$flows$w, na.rm = TRUE), 157 * 7)
 
   expect_error(mfbdfm_data(long, meta, aggregate = "median"), "'arg'")

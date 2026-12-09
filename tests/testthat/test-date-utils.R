@@ -58,6 +58,34 @@ test_that("daily2weekly averages onto the 48-period grid", {
   expect_true(all(abs(na.omit(as.numeric(weekly)) - 2) < 1e-12))
 })
 
+test_that("daily2weekly uses the paper's weeks: 1-7, 8-14, 15-21, 22-end (#192)", {
+  days <- seq(as.Date("2027-01-01"), as.Date("2028-03-31"), by = "day")
+  weekly <- daily2weekly(zoo::zoo(as.numeric(format(days, "%d")), order.by = days))
+  slot <- week48_slot(days)
+  # every slot holds exactly the days the paper names, in its own month
+  runs <- split(days, slot)
+  first <- as.numeric(format(do.call(c, lapply(runs, min)), "%d"))
+  last <- do.call(c, lapply(runs, max))
+  expect_equal(unique(first), c(1, 8, 15, 22))
+  expect_true(all(format(do.call(c, lapply(runs, min)), "%m") == format(last, "%m")))
+  expect_equal(as.numeric(format(last[first == 8], "%d")), rep(14, 15))
+  expect_equal(as.numeric(format(last[first == 15], "%d")), rep(21, 15))
+  month_end <- as.numeric(format(last[first == 22] + 1, "%d"))
+  expect_true(all(month_end == 1))                  # 22-end runs to the last day
+  # the 31st, 30th and 29 February all stay in their month's last week
+  expect_equal(week48_slot(as.Date("2027-01-31")), week48_slot(as.Date("2027-01-22")))
+  expect_equal(week48_slot(as.Date("2028-02-29")), week48_slot(as.Date("2028-02-22")))
+  expect_equal(week48_slot(as.Date("2027-02-01")), 2027 + 4 / 48)
+  # the mean of the day numbers: 4, 11, 18, then 26.5 for a 31-day month
+  expect_equal(as.numeric(weekly)[1:4], c(4, 11, 18, 26.5))
+  expect_equal(frequency(weekly), 48)
+  expect_equal(length(weekly), 60)
+  # the time a slot gets is bit-identical to the old round_any() form
+  # (plyr::round_any(x, 1/48, floor) is floor(x / (1/48)) * (1/48))
+  old <- floor((2027 + 4 / 48 + 1e-6) / (1 / 48)) * (1 / 48)
+  expect_identical(week48_slot(as.Date("2027-02-01")), old)
+})
+
 test_that("aggregate_predictor_to_quarterly aggregates by the requested method", {
   df <- data.frame(time = seq(as.Date("2015-01-01"), by = "month", length.out = 12),
                    value = rep(1:4, each = 3))

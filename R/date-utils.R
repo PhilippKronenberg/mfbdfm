@@ -133,6 +133,14 @@ is_crisis_period <- function(date_vec, windows = c("wai", "fcast")) {
 #'   visible spike in the roughly four slots per year that receive two weekly
 #'   observations.
 #'
+#' @details
+#' Each month is split into four weeks, as described in Kronenberg (2026):
+#' days 1-7, 8-14, 15-21 and 22 to the last day of the month. So the 12
+#' months of a year give exactly 48 weeks, and the last week of a month has
+#' 7 to 10 days. Until mfbdfm 0.2.0 the boundaries fell at days 7.6, 15.2
+#' and 22.8 instead (weeks 1-7, 8-15, 16-22, 23-30, with the 31st in the
+#' next month's first week), a formula inherited from the paper's code (#192).
+#'
 #' @return A `ts` with frequency 48; slots with no observation are `NA`.
 #'
 #' @importFrom stats time as.ts aggregate
@@ -144,11 +152,7 @@ is_crisis_period <- function(date_vec, windows = c("wai", "fcast")) {
 #' @export
 daily2weekly <- function(x, FUN = mean){
 
-  idx <- plyr::round_any(x = as.numeric(format(time(x), "%Y")) +
-                           (as.numeric(format(time(x), "%m"))-1)/12 +
-                           as.numeric(format(time(x), "%d"))/365,
-                         accuracy = 1/48,
-                         f = floor)
+  idx <- week48_slot(time(x))
 
   ts_weekly <- as.ts(aggregate(x = x,
                                by = idx,
@@ -157,6 +161,26 @@ daily2weekly <- function(x, FUN = mean){
   ts_weekly[is.nan(ts_weekly)] <- NA
   ts_weekly
 
+}
+
+
+#' The 48-week grid slot a date falls in
+#'
+#' Weeks 1-7, 8-14, 15-21 and 22-end of each month (#192). Returned as decimal
+#' time, `(48 * year + 4 * (month - 1) + week) * (1/48)`: the same arithmetic
+#' `plyr::round_any(accuracy = 1/48)` used, so a slot's time is bit-identical
+#' to what the earlier formula gave for it.
+#'
+#' @param dates `Date` vector (or coercible).
+#' @param next_week `TRUE` gives the slot after the one the date falls in.
+#' @return Numeric vector of decimal times on the 48-week grid.
+#' @noRd
+week48_slot <- function(dates, next_week = FALSE) {
+  dates <- as.Date(dates)
+  year <- as.numeric(format(dates, "%Y"))
+  month <- as.numeric(format(dates, "%m"))
+  week <- pmin((as.numeric(format(dates, "%d")) - 1) %/% 7, 3)
+  (48 * year + 4 * (month - 1) + week + next_week) * (1 / 48)
 }
 
 

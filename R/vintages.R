@@ -99,14 +99,9 @@ get_real_time_gdp_vintages <- function(output_type = c("quarterly", "annual", "l
 
   dates <- as.Date(gdp_info$dates, format = "%d.%m.%Y")
 
-  # Calculate continuous time format
-  date_vec_names <- plyr::round_any(
-    x = as.numeric(format(dates, "%Y")) +
-      (as.numeric(format(dates, "%m")) - 1) / 12 +
-      as.numeric(format(dates, "%d")) / 365,
-    accuracy = 1/48,
-    f = ceiling
-  )
+  # A vintage is named after the first week of the 48-week grid that starts
+  # after its release, so a release in week k enters from week k + 1 (#192).
+  date_vec_names <- week48_slot(dates, next_week = TRUE)
 
   # Convert names (excluding 'time') to numeric and round
   date_vec_names <- round(as.numeric(date_vec_names), 3)
