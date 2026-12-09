@@ -139,11 +139,13 @@ read_delim_auto <- function(path) {
   )
 }
 
-# Convert daily dates into the fractional year scale used by the weekly aggregation.
-annual_fraction <- function(dates) {
-  as.numeric(format(dates, "%Y")) +
-    (as.numeric(format(dates, "%m")) - 1) / 12 +
-    as.numeric(format(dates, "%d")) / 365
+# The week of the 48-week grid a day falls in: days 1-7, 8-14, 15-21 and 22 to
+# the end of each month, as the paper describes. The paper's own code used
+# floor((year + (month - 1)/12 + day/365) * 48) / 48, which gave 1-7, 8-15,
+# 16-22 and 23-30 with the 31st in the next month (mfbdfm #192).
+week_of_grid <- function(dates) {
+  week <- pmin((as.numeric(format(dates, "%d")) - 1) %/% 7, 3)
+  (48 * as.numeric(format(dates, "%Y")) + 4 * (as.numeric(format(dates, "%m")) - 1) + week) / 48
 }
 
 # Aggregate daily observations to the legacy weekly frequency with 48 periods per year.
@@ -153,7 +155,7 @@ daily_to_weekly <- function(dates, values) {
   keep <- !is.na(dates)
   dates <- dates[keep]
   values <- values[keep]
-  idx <- floor(annual_fraction(dates) * 48) / 48
+  idx <- week_of_grid(dates)
   weekly_df <- data.frame(idx = idx, value = values) |>
     dplyr::group_by(idx) |>
     dplyr::summarise(

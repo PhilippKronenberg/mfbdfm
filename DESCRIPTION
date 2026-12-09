@@ -46,7 +46,6 @@ Imports:
     methods,
     Metrics,
     parallel,
-    plyr,
     purrr,
     rlang,
     scales,
