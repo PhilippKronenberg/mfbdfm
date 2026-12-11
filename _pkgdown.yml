@@ -51,6 +51,7 @@ reference:
   - mfbdfm_diagnostics
   - mfbdfm_exact
   - mfbdfm_quality
+  - mfbdfm_quality_chains
 
 - title: Tables from a fitted model
   desc: >

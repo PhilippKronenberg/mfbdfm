@@ -236,7 +236,7 @@ build_draws_fcast <- function(rlist, omega_draws, f_draws, nowcast_draws,
                               nowcast_time, factor_time, inventory, target,
                               n, q, p, s, t,
                               stochastic_volatility, control,
-                              length_sample, burn_in, thinning){
+                              length_sample, burn_in, thinning, t_obs = t){
 
   keys <- inventory$key
 
@@ -283,11 +283,30 @@ build_draws_fcast <- function(rlist, omega_draws, f_draws, nowcast_draws,
                            "[", rep(ftime, times = q), "]")
   }
 
-  new_mfbdfm_draws(low_gap = low_frequency_gaps(inventory),
-                   parameters = M, burn = NULL, nowcast = NC, factor = FD,
-                   blocks = blocks, model = "fcast_dfm", target = target,
-                   length_sample = length_sample, burn_in = burn_in,
-                   thinning = thinning)
+  out <- new_mfbdfm_draws(low_gap = low_frequency_gaps(inventory),
+                          parameters = M, burn = NULL, nowcast = NC, factor = FD,
+                          blocks = blocks, model = "fcast_dfm", target = target,
+                          length_sample = length_sample, burn_in = burn_in,
+                          thinning = thinning)
+
+  # The target's weekly common component over the latest 13 weeks, on the
+  # published scale, whatever keep_factor_draws says: the counterpart of
+  # ind_dfm()'s factor_recent, so that mfbdfm_quality() checks the latest week
+  # and weeks for both models (#188). lambda_target' f is the same however a draw
+  # is rotated, so it compares across draws and across chains. The latest
+  # OBSERVED weeks, as in ind_dfm(): with `extend` the panel runs on past the
+  # data, and those rows are a forecast.
+  gi <- match(target, keys)
+  kt <- max(inventory$freq)/inventory$freq[gi]
+  fq <- max(inventory$freq)
+  recent <- seq(s + max(1L, t_obs - 12L), s + t_obs)
+  out$factor_recent <- t(vapply(seq_along(rlist), function(i){
+    lam <- as.matrix(theta2list_fcast(rlist[[i]], n, p, q, t)$lambda)[gi, ]
+    z <- as.numeric(as.matrix(f_draws[[i]])[recent, , drop = FALSE] %*% lam)
+    ((1 + inventory$sd[gi]*z + inventory$mean[gi]/kt)^fq - 1)*100
+  }, numeric(length(recent))))
+
+  out
 
 }
 

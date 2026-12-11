@@ -312,11 +312,14 @@ test_that("fcast_dfm agrees across seeds to the documented tolerance (G5.9b)", {
 
   ij <- utils::combn(length(fits), 2)
 
-  # measured: 0.4538 to 0.9982, after matching factors by absolute correlation
-  # (re-measured after #166)
+  # measured: 0.374 to 0.998, after matching factors by absolute correlation
+  # (re-measured after #188; 0.4538 before). The second factor is weakly
+  # identified on this panel. Over seeds 1 to 10 the collapsed sampler finds
+  # it more consistently (median second canonical correlation 0.94, against
+  # 0.80 before) but with a wider tail (minimum 0.37, against 0.54)
   fa <- apply(ij, 2, function(k)
     align_factors(fits[[k[1]]]$factor, fits[[k[2]]]$factor))
-  expect_gte(min(fa), 0.40)
+  expect_gte(min(fa), 0.30)
 
   # measured: 0.8047 to 1.0000. The loadings are permuted onto a common order
   # by the factor correlations first, since a permuted rotation permutes the

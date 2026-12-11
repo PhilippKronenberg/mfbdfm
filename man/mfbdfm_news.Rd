@@ -255,6 +255,7 @@ Other model functions:
 \code{\link[=mfbdfm_diagnostics]{mfbdfm_diagnostics()}},
 \code{\link{mfbdfm_draws}},
 \code{\link[=mfbdfm_exact]{mfbdfm_exact()}},
-\code{\link[=mfbdfm_quality]{mfbdfm_quality()}}
+\code{\link[=mfbdfm_quality]{mfbdfm_quality()}},
+\code{\link[=mfbdfm_quality_chains]{mfbdfm_quality_chains()}}
 }
 \concept{model functions}

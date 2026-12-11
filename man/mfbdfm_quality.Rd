@@ -47,10 +47,13 @@ parameter diagnostics do not. Meant as a gate: if a check fails, keep the
 last publication and investigate, rather than lowering the bar.
 }
 \details{
-For the latest unobserved nowcast (annualised percentage points), and for an
-\code{\link[=ind_dfm]{ind_dfm()}} fit also for the latest weekly factor value and the mean of the
-latest 13 weeks. With \code{extend_to}, "latest" means the latest \emph{observed} week
-and the latest quarter in \code{fit$nowcast}, not the forecast beyond them:
+For the latest unobserved nowcast (annualised percentage points), the latest
+weekly value and the mean of the latest 13 weeks. For an \code{\link[=ind_dfm]{ind_dfm()}} fit the
+weekly value is the factor; for a \code{\link[=fcast_dfm]{fcast_dfm()}} fit it is the target's weekly
+common component, the target's loadings times the factors, on the same
+published scale, which no rotation changes. With \code{extend_to}, "latest" means
+the latest \emph{observed} week and the latest quarter in \code{fit$nowcast}, not the
+forecast beyond them:
 
 \describe{
 \item{\code{ess}}{Rank-normalised effective sample size, at least \code{ess_min}.}
@@ -96,6 +99,7 @@ convergence of MCMC. \emph{Bayesian Analysis}, 16(2), 667-718.
 \doi{10.1214/20-BA1221}
 }
 \seealso{
+\code{\link[=mfbdfm_quality_chains]{mfbdfm_quality_chains()}} for several chains of one model,
 \code{\link[=mfbdfm_diagnostics]{mfbdfm_diagnostics()}} for every parameter, \code{\link[=mfbdfm_exact]{mfbdfm_exact()}}.
 
 Other model functions:
@@ -103,6 +107,7 @@ Other model functions:
 \code{\link[=mfbdfm_diagnostics]{mfbdfm_diagnostics()}},
 \code{\link{mfbdfm_draws}},
 \code{\link[=mfbdfm_exact]{mfbdfm_exact()}},
-\code{\link[=mfbdfm_news]{mfbdfm_news()}}
+\code{\link[=mfbdfm_news]{mfbdfm_news()}},
+\code{\link[=mfbdfm_quality_chains]{mfbdfm_quality_chains()}}
 }
 \concept{model functions}
