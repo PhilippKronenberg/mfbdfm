@@ -155,7 +155,7 @@ at fit time and stored with the fit. None of it is moved by <code>type</code>.</
     </div>
     <div class="section level2">
     <h2 id="factor-outliers-and-a-stationary-volatility-process">Factor outliers and a stationary volatility process<a class="anchor" aria-label="anchor" href="#factor-outliers-and-a-stationary-volatility-process"></a></h2>
-    <p>With <code>ind_dfm(factor_outliers = TRUE)</code>, <code>factor_outliers = list(nu = 5)</code> sets
+    <p>With <code>factor_outliers = TRUE</code> in either model, <code>factor_outliers = list(nu = 5)</code> sets
 the degrees of freedom of the Student-t factor innovations.</p>
 <p>With <code>ind_dfm(sv_process = "ar1")</code>, the factor's log-volatility <code>h</code> reverts
 to a level <code>mu</code> instead of following a random walk, and
@@ -221,6 +221,8 @@ through its aggregation weights. Neither is moved by <code>type</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sigma         c0 = 3, d0 = 1e-06</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rho           r0 = 0, R0 = &lt;from data&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   omega         c0 = 3, d0 = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   factor_outliers nu = 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   kappa         nu = 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;from data&gt; entries follow the model's published rule in terms of t or p.</span>
 <span class="r-in"><span></span></span>

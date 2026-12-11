@@ -302,6 +302,12 @@ draws, and a monthly series’ `rho` enters through even powers only. On
 1.94 over 25 moments. With `use_paper_zmat_fcast()` as the negative
 control (5,000 sweeps), the weekly `sum(lambda^2)` came out at 0.04
 against the correct 2.00, z = -429.
+`geweke_fcast_run(factor_outliers = TRUE)` and
+`geweke_fcast_run(fat_tails = TRUE)` cover the two \#189 options; with 2
+chains of 20,000 sweeps they gave max \|z\| 1.52 (29 moments) and 2.43 /
+1.65 (30 moments, seeds 2026 and 7). A run of a few hundred sweeps gives
+\|z\| up to 13 even for the default sampler, as the unidentified
+loadings wander, so only the full length says anything.
 
 ## Pre-commit verification
 

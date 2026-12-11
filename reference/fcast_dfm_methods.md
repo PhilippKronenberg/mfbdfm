@@ -274,6 +274,8 @@ fit
 #>   sigma         c0 = 3, d0 = 1e-09
 #>   rho           r0 = 0, R0 = 0.001848
 #>   omega         c0 = 3, d0 = 1
+#>   factor_outliers nu = 5
+#>   kappa         nu = 5
 #> 
 #> Control settings for fcast_dfm()
 #> 

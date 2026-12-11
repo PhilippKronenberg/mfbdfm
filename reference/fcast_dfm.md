@@ -98,20 +98,40 @@ fcast_dfm(
 - fat_tails:
 
   Logical. Student-t measurement errors, as in
-  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md):
+  a weekly cell's error variance is `sigma * kappa`,
+  `kappa ~ IG(nu/2, nu/2)` with `nu` from `priors$kappa`; a
+  lower-frequency observation has one `kappa`, shared by the weeks of
+  its period. Unlike in
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md)
+  the target gets one too, as nothing anchors it here. The factor redraw
+  of the evaluation phase, which gives `fit$factor`, weights each cell
+  by the posterior mean of `1/kappa`. Experimental (#189); default
+  `FALSE`.
 
 - time_varying_mean:
 
   Logical. A trend in the target's mean growth, as in
   [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
-  Not implemented for this model yet: `TRUE` is an error. Not
-  implemented for this model yet: `TRUE` is an error. Default `FALSE`.
+  Not implemented for this model yet: `TRUE` is an error. Default
+  `FALSE`.
 
-- factor_outliers, sv_process:
+- factor_outliers:
 
-  Factor outliers and a stationary volatility process, as in
+  Logical. Student-t factor innovations: the q factors' innovation is
+  `exp(h_t) * sqrt(o_t) * z_t` with one multiplier
+  `o_t ~ IG(nu/2, nu/2)` per week, shared by the factors, and `nu` from
+  `priors$factor_outliers` (Antolín-Díaz, Drechsel and Petrella 2024). A
+  large common shock can then be carried by the factors in that week,
+  which the stochastic volatility here cannot do, as its spread is
+  normalised away on every draw. Experimental (#189); default `FALSE`.
+
+- sv_process:
+
+  A stationary volatility process, as in
   [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
-  Not implemented for this model yet: anything but the defaults is an
+  Not implemented for this model, whose volatility path's level is
+  normalised away on every draw: anything but `"random_walk"` is an
   error.
 
 - ncores:
@@ -696,6 +716,8 @@ fit
 #>   sigma         c0 = 3, d0 = 1e-09
 #>   rho           r0 = 0, R0 = 0.001848
 #>   omega         c0 = 3, d0 = 1
+#>   factor_outliers nu = 5
+#>   kappa         nu = 5
 #> 
 #> Control settings for fcast_dfm()
 #> 

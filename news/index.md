@@ -331,6 +331,25 @@
   - The defaults are unchanged and reproduce the existing results
     exactly.
 
+- **`fcast_dfm(factor_outliers = TRUE)` and
+  `fcast_dfm(fat_tails = TRUE)`**
+  ([\#189](https://github.com/PhilippKronenberg/mfbdfm/issues/189)),
+  experimental, both off by default. `factor_outliers` gives the q
+  factors Student-t innovations, `exp(h_t) sqrt(o_t) z_t` with one
+  `o_t ~ IG(nu/2, nu/2)` per week shared by the factors, so a large
+  common shock can be carried by the factors in that week; their
+  stochastic volatility cannot do this, as its spread is normalised away
+  on every draw. `fat_tails` gives the measurement errors Student-t
+  tails, as
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md)
+  has since
+  [\#180](https://github.com/PhilippKronenberg/mfbdfm/issues/180);
+  unlike there, the target gets them too, as nothing anchors it in this
+  model. Both are covered by `dev/geweke_fcast.R`
+  (`factor_outliers = TRUE`: max \|z\| 1.52 over 29 moments;
+  `fat_tails = TRUE`: 2.43 and 1.65 over 30, seeds 2026 and 7). Default
+  fits are unchanged.
+
 - **[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)**
   ([\#188](https://github.com/PhilippKronenberg/mfbdfm/issues/188))
   checks several chains of one model against each other: split R-hat

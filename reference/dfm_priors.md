@@ -122,8 +122,9 @@ filled in at fit time and stored with the fit. None of it is moved by
 
 ## Factor outliers and a stationary volatility process
 
-With `ind_dfm(factor_outliers = TRUE)`, `factor_outliers = list(nu = 5)`
-sets the degrees of freedom of the Student-t factor innovations.
+With `factor_outliers = TRUE` in either model,
+`factor_outliers = list(nu = 5)` sets the degrees of freedom of the
+Student-t factor innovations.
 
 With `ind_dfm(sv_process = "ar1")`, the factor's log-volatility `h`
 reverts to a level `mu` instead of following a random walk, and
@@ -192,6 +193,8 @@ dfm_priors("fcast_dfm", sigma = list(c0 = 3, d0 = 1e-6))
 #>   sigma         c0 = 3, d0 = 1e-06
 #>   rho           r0 = 0, R0 = <from data>
 #>   omega         c0 = 3, d0 = 1
+#>   factor_outliers nu = 5
+#>   kappa         nu = 5
 #> 
 #> <from data> entries follow the model's published rule in terms of t or p.
 ```

@@ -145,19 +145,35 @@ measurement errors. If <code>FALSE</code>, the autocorrelations are fixed near z
 
 
 <dt id="arg-fat-tails">fat_tails<a class="anchor" aria-label="anchor" href="#arg-fat-tails"></a></dt>
-<dd><p>Logical. Student-t measurement errors, as in <code><a href="ind_dfm.html">ind_dfm()</a></code>.</p></dd>
+<dd><p>Logical. Student-t measurement errors, as in <code><a href="ind_dfm.html">ind_dfm()</a></code>:
+a weekly cell's error variance is <code>sigma * kappa</code>, <code>kappa ~ IG(nu/2, nu/2)</code>
+with <code>nu</code> from <code>priors$kappa</code>; a lower-frequency observation has one
+<code>kappa</code>, shared by the weeks of its period. Unlike in <code><a href="ind_dfm.html">ind_dfm()</a></code> the
+target gets one too, as nothing anchors it here. The factor redraw of the
+evaluation phase, which gives <code>fit$factor</code>, weights each cell by the
+posterior mean of <code>1/kappa</code>. Experimental (#189); default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-time-varying-mean">time_varying_mean<a class="anchor" aria-label="anchor" href="#arg-time-varying-mean"></a></dt>
 <dd><p>Logical. A trend in the target's mean growth, as in
 <code><a href="ind_dfm.html">ind_dfm()</a></code>. Not implemented for this model yet: <code>TRUE</code> is an error.
-Not implemented for this model yet: <code>TRUE</code> is an error. Default <code>FALSE</code>.</p></dd>
+Default <code>FALSE</code>.</p></dd>
 
 
-<dt id="arg-factor-outliers-sv-process">factor_outliers, sv_process<a class="anchor" aria-label="anchor" href="#arg-factor-outliers-sv-process"></a></dt>
-<dd><p>Factor outliers and a stationary
-volatility process, as in <code><a href="ind_dfm.html">ind_dfm()</a></code>. Not implemented for this model yet:
-anything but the defaults is an error.</p></dd>
+<dt id="arg-factor-outliers">factor_outliers<a class="anchor" aria-label="anchor" href="#arg-factor-outliers"></a></dt>
+<dd><p>Logical. Student-t factor innovations: the q factors'
+innovation is <code>exp(h_t) * sqrt(o_t) * z_t</code> with one multiplier
+<code>o_t ~ IG(nu/2, nu/2)</code> per week, shared by the factors, and <code>nu</code> from
+<code>priors$factor_outliers</code> (Antolín-Díaz, Drechsel and Petrella 2024). A
+large common shock can then be carried by the factors in that week, which
+the stochastic volatility here cannot do, as its spread is normalised away
+on every draw. Experimental (#189); default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-sv-process">sv_process<a class="anchor" aria-label="anchor" href="#arg-sv-process"></a></dt>
+<dd><p>A stationary volatility process, as in <code><a href="ind_dfm.html">ind_dfm()</a></code>. Not
+implemented for this model, whose volatility path's level is normalised
+away on every draw: anything but <code>"random_walk"</code> is an error.</p></dd>
 
 
 <dt id="arg-ncores">ncores<a class="anchor" aria-label="anchor" href="#arg-ncores"></a></dt>
@@ -633,6 +649,8 @@ Switzerland. <em>Swiss Journal of Economics and Statistics</em>, 162, 10.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   sigma         c0 = 3, d0 = 1e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rho           r0 = 0, R0 = 0.001848</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   omega         c0 = 3, d0 = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   factor_outliers nu = 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   kappa         nu = 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Control settings for fcast_dfm()</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
