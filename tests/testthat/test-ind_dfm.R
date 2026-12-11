@@ -669,3 +669,30 @@ test_that("fat_tails is validated, and fcast_dfm() says it does not have it yet 
                "single positive finite number")
   expect_error(fcast_dfm(mfbdfm_example_data, fat_tails = TRUE), "ind_dfm() only so far", fixed = TRUE)
 })
+
+
+test_that("the nowcast is dated by the panel when a series starts before the target (#186)", {
+  # get_nowcast() reads the target's periods of the whole panel, which starts
+  # with its earliest series, and used to date them from the target's start, two
+  # years late here; run_wai_adj() then trimmed the latest quarters away by those
+  # dates.
+  set.seed(186)
+  d <- make_synth_dat()
+  d$flows$m0 <- stats::ts(rnorm(144), start = c(2012, 1), frequency = 12)
+  fit <- suppressMessages(
+    ind_dfm(flows = d$flows, stocks = d$stocks, target = "gdp",
+            length_sample = 20, burn_in = 5, thinning = 1, plots = FALSE))
+  expect_equal(as.numeric(time(fit$nowcast))[1], 2012)
+  # the anchoring: at the target's own dates the nowcast is the observed target
+  tg <- d$flows$gdp
+  nc <- stats::window(fit$nowcast, start = start(tg), end = end(tg))
+  expect_equal(as.numeric(nc), as.numeric(tg), tolerance = 1e-3)
+
+  wai <- suppressMessages(
+    run_wai_adj(flows = d$flows, stocks = d$stocks, target = "gdp", date = 2024,
+                dataset_used = "t", length_sample = 20, burn_in = 5))
+  # the latest quarter survives the trimming, with its own value
+  expect_equal(as.numeric(tail(time(wai$nowcast), 1)), 2023.75)
+  expect_equal(as.numeric(stats::window(wai$nowcast, start = 2023.75, end = 2023.75)),
+               as.numeric(tail(tg, 1)), tolerance = 1e-3)
+})

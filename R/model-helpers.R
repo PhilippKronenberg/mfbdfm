@@ -354,19 +354,24 @@ target_period_rows <- function(tt, freq_max, freq){
 get_nowcast <- function(Xmat_full, inventory, target, flows){
 
   # get the entry where GDP is usually recorded
-  idx <- target_period_rows(tt = time(Xmat_full),
-                            freq_max = max(inventory$freq),
-                            freq = frequency(flows[[target]]))
+  freq_max <- max(inventory$freq)
+  freq <- frequency(flows[[target]])
+  tt <- as.numeric(time(Xmat_full))
+  idx <- target_period_rows(tt = tt, freq_max = freq_max, freq = freq)
   target_fit <- Xmat_full[idx, which(inventory$key==target)]
-
 
   # rescale
   target_rescaled <- (target_fit * inventory[which(inventory$key == target),"sd"]) +
     inventory[which(inventory$key == target),"mean"]
 
+  # The values run over the panel's target periods, which start with the
+  # panel's earliest series, not with the target. Dated from the first row read,
+  # by mfbdfm_contributions()'s rule: the period-end slot prepare_data() shifts
+  # an observation to, less that shift (#186).
+  shift <- (freq_max/freq - 1)/freq_max
   out <- ts(target_rescaled,
-            start = time(flows[[target]])[1],
-            frequency = frequency(flows[[target]]))
+            start = round((tt[idx[1]] - shift)*freq)/freq,
+            frequency = freq)
 
   return(out)
 
