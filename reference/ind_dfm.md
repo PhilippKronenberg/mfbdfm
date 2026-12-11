@@ -24,6 +24,8 @@ ind_dfm(
   serial_correlation = TRUE,
   fat_tails = FALSE,
   time_varying_mean = FALSE,
+  factor_outliers = FALSE,
+  sv_process = c("random_walk", "ar1"),
   priors = dfm_priors("ind_dfm"),
   control = NULL
 )
@@ -126,6 +128,35 @@ ind_dfm(
   slightly better and the current quarter slightly worse, neither
   significantly, so it is an option to compare against rather than a
   default.
+
+- factor_outliers:
+
+  Logical. If `TRUE`, the factor's own innovations are Student-t given
+  the volatility path: the innovation at week `t` is
+  `exp(h_t) * sqrt(o_t) * z_t`, `o_t ~ IG(nu/2, nu/2)`, so a single
+  extreme week such as March 2020 is carried by its `o_t` rather than by
+  a jump in the volatility path `h`, which stays smooth (Antolin-Diaz,
+  Drechsel and Petrella 2024). Unlike `fat_tails`, the outlier is common
+  to all series, so the loadings keep being identified by it. `nu` is
+  `priors$factor_outliers$nu`, 5 by default. The posterior mean of `o`
+  is returned as `$factor_outliers`. Default `FALSE`, the published
+  model.
+
+- sv_process:
+
+  `"random_walk"` (default, the published model) or `"ar1"`. With
+  `"ar1"` the factor's log-volatility `h` reverts to a level `mu` with
+  persistence `phi_h`, both drawn, instead of following a random walk
+  with an improper prior. `mu`'s prior is centred on the level that
+  reproduces the target's robust variance; see
+  [`dfm_priors()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_priors.md),
+  "Factor outliers and a stationary volatility process". Under the
+  random walk only the rejection bound `h_max` in
+  [`dfm_control()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_control.md)
+  keeps `h` from drifting up, and the weekly factor from turning into
+  noise that cancels within each quarter; `"ar1"` with `h_max = Inf`
+  replaces that bound with a prior. Their posterior means are returned
+  in `$pars` as `h_mu` and `h_phi`.
 
 - priors:
 
@@ -303,6 +334,12 @@ An object of class `"ind_dfm"`: a list with components
   of the trend. `factor` is trend plus cycle, the cycle being `factor`
   with the full-sample mean in place of the trend. `pars$omega_m` is the
   variance of the trend's weekly steps on the standardised scale.
+
+- factor_outliers:
+
+  Only with `factor_outliers = TRUE`: `ts`, the posterior mean of each
+  week's factor-innovation multiplier `o`. Well above 1 marks a week the
+  model treated as a common outlier.
 
 - call:
 

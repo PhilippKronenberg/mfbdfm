@@ -71,6 +71,8 @@ nowcasts are derived for every input series.</p>
 <span>  serial_correlation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  fat_tails <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  time_varying_mean <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  factor_outliers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sv_process <span class="op">=</span> <span class="st">"random_walk"</span>,</span>
 <span>  ncores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  priors <span class="op">=</span> <span class="fu"><a href="dfm_priors.html">dfm_priors</a></span><span class="op">(</span><span class="st">"fcast_dfm"</span><span class="op">)</span>,</span>
 <span>  control <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -150,6 +152,12 @@ measurement errors. If <code>FALSE</code>, the autocorrelations are fixed near z
 <dd><p>Logical. A trend in the target's mean growth, as in
 <code><a href="ind_dfm.html">ind_dfm()</a></code>. Not implemented for this model yet: <code>TRUE</code> is an error.
 Not implemented for this model yet: <code>TRUE</code> is an error. Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-factor-outliers-sv-process">factor_outliers, sv_process<a class="anchor" aria-label="anchor" href="#arg-factor-outliers-sv-process"></a></dt>
+<dd><p>Factor outliers and a stationary
+volatility process, as in <code><a href="ind_dfm.html">ind_dfm()</a></code>. Not implemented for this model yet:
+anything but the defaults is an error.</p></dd>
 
 
 <dt id="arg-ncores">ncores<a class="anchor" aria-label="anchor" href="#arg-ncores"></a></dt>

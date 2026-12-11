@@ -22,9 +22,12 @@ run_wai_adj(
   serial_correlation = TRUE,
   fat_tails = FALSE,
   time_varying_mean = FALSE,
+  factor_outliers = FALSE,
+  sv_process = c("random_walk", "ar1"),
+  priors = dfm_priors("ind_dfm"),
+  control = NULL,
   output_dir = NULL,
-  extend_to = NULL,
-  control = NULL
+  extend_to = NULL
 )
 ```
 
@@ -117,6 +120,53 @@ run_wai_adj(
   significantly, so it is an option to compare against rather than a
   default.
 
+- factor_outliers:
+
+  Logical. If `TRUE`, the factor's own innovations are Student-t given
+  the volatility path: the innovation at week `t` is
+  `exp(h_t) * sqrt(o_t) * z_t`, `o_t ~ IG(nu/2, nu/2)`, so a single
+  extreme week such as March 2020 is carried by its `o_t` rather than by
+  a jump in the volatility path `h`, which stays smooth (Antolin-Diaz,
+  Drechsel and Petrella 2024). Unlike `fat_tails`, the outlier is common
+  to all series, so the loadings keep being identified by it. `nu` is
+  `priors$factor_outliers$nu`, 5 by default. The posterior mean of `o`
+  is returned as `$factor_outliers`. Default `FALSE`, the published
+  model.
+
+- sv_process:
+
+  `"random_walk"` (default, the published model) or `"ar1"`. With
+  `"ar1"` the factor's log-volatility `h` reverts to a level `mu` with
+  persistence `phi_h`, both drawn, instead of following a random walk
+  with an improper prior. `mu`'s prior is centred on the level that
+  reproduces the target's robust variance; see
+  [`dfm_priors()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_priors.md),
+  "Factor outliers and a stationary volatility process". Under the
+  random walk only the rejection bound `h_max` in
+  [`dfm_control()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_control.md)
+  keeps `h` from drifting up, and the weekly factor from turning into
+  noise that cancels within each quarter; `"ar1"` with `h_max = Inf`
+  replaces that bound with a prior. Their posterior means are returned
+  in `$pars` as `h_mu` and `h_phi`.
+
+- priors:
+
+  Prior specification from
+  [`dfm_priors()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_priors.md).
+  The default reproduces the published priors exactly. Note that two of
+  them – the target's measurement-error variance and serial correlation
+  – carry the identification rather than being tuning knobs; see
+  [`dfm_priors()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_priors.md).
+
+- control:
+
+  Optional settings from
+  [`dfm_control()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_control.md),
+  passed to
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md),
+  e.g. `dfm_control("ind_dfm", verbose = FALSE)` for a quiet fit or
+  `scale_exclude` (#190).
+
 - output_dir:
 
   Directory to save the fit to, or `NULL` (default) to skip saving. When
@@ -134,15 +184,6 @@ run_wai_adj(
   it, at the quarter after the last published GDP; the padding only
   guarantees that quarter is there, which without it happens only once
   the data covers the whole quarter.
-
-- control:
-
-  Optional settings from
-  [`dfm_control()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_control.md),
-  passed to
-  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md),
-  e.g. `dfm_control("ind_dfm", verbose = FALSE)` for a quiet fit or
-  `scale_exclude` (#190).
 
 ## Value
 

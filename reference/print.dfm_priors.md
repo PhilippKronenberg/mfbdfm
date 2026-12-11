@@ -41,6 +41,8 @@ dfm_priors("ind_dfm")
 #>   factor_var    c0 = 3, d0 = 0.01
 #>   kappa         nu = 5
 #>   trend         change_10y = 1, k0 = 100, initial_sd = 2
+#>   factor_outliers nu = 5
+#>   sv_ar1        mu0 = <from data>, M0 = 0.0625, phi0 = 0.95, Phi0 = 0.0025
 #> 
 #> <from data> entries follow the model's published rule in terms of t or p.
 ```

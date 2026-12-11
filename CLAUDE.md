@@ -98,6 +98,7 @@ matters for the 1:1 test-file convention below):
 | `data-input.R` | [`mfbdfm_data()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_data.md) + [`print.mfbdfm_data()`](https://philippkronenberg.github.io/mfbdfm/reference/print.mfbdfm_data.md) and the frequency-harmonisation helpers (#56) |
 | `validate.R` | `resolve_data_arg()`, `validate_model_inputs()`, `is_count()` — shared entry-point validation; no exports |
 | `memory.R` | [`dfm_memory()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_memory.md), [`dfm_workers()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_memory.md) — measured peak-memory bound and worker planning (#64) |
+| `plot-weighted.R` | [`mfbdfm_plot_weighted()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_plot_weighted.md) — every standardised series times its factor loading, small multiples, both models |
 | `web-export.R` | Internal [`export_wai_web()`](https://philippkronenberg.github.io/mfbdfm/reference/export_wai_web.md), [`export_wai_measures()`](https://philippkronenberg.github.io/mfbdfm/reference/export_wai_measures.md), [`gdp_web_series()`](https://philippkronenberg.github.io/mfbdfm/reference/gdp_web_series.md) — the CSV/JSON files behind the public WAI dashboard (the indicator, and its contributions/series/news measures on the published scale); written by `analysis/update_wai_web.R`, not package API (#102) |
 | `example-data.R` | [`mfbdfm_example_inputs()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_example_inputs.md) — the synthetic analytics `inputs` bundle used by both the reference examples and the tests |
 | `data.R` | Roxygen docs for the two shipped datasets (no functions) |
@@ -277,7 +278,12 @@ back in as a negative control, `lambda^2` comes out at 0.06 against the
 correct 1.00, z = -240. **Run it after any change to a conditional or to
 the order of draws.** It does not cover `h`, `omega`, `phi` or the
 factor variance, because `h`’s prior is improper and `draw_phi()` clips
-at zero: those are held nearly fixed. It covers only
+at zero: those are held nearly fixed. Options have their own switches:
+`geweke_run(fat = TRUE)` (#180), `trend = TRUE` (#181) and
+`outliers = TRUE` (#182; 2026-12-11, seed 2026: max \|z\| 2.44 over 24
+moments alone, 2.30 over 31 together with `trend = TRUE`).
+`sv_process = "ar1"` is not covered, as it needs stochastic volatility
+on. It covers only
 [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
 
 ## Pre-commit verification

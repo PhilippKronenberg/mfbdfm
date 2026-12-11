@@ -171,12 +171,19 @@ forever.
 `rho_max` bounds the measurement-error autocorrelation. A draw outside
 it is redrawn up to `rho_max_tries` times, after which `rho_fallback` is
 used. The others cap or reject a draw for numerical stability:
-`phi_sum_max` in
+`phi_sum_max` and `h_max` in
 [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md),
 `omega_max` in
 [`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md).
 The measurement-error variance is not capped: `sigma_max` was removed in
 \#176, as a clipped draw is not a draw from its conditional.
+
+`h_max` (default `-2.15`) bounds the factor's log volatility under
+`stochastic_volatility = TRUE`: wherever a draw of the path exceeds it,
+the previous value is kept. The bound binds during COVID-19 on the Swiss
+WAI panel. In March and April 2020 the volatility does not move at all,
+so the chain does not sample the stated posterior there (#182).
+`h_max = Inf` turns the rejection off.
 
 ## Retaining draws
 
@@ -411,6 +418,7 @@ dfm_control("ind_dfm", rho_max_tries = 20)
 #>   starting_values          NULL      
 #>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
+#>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
 
 # silence the messages and the progress bar
@@ -429,6 +437,7 @@ dfm_control("ind_dfm", verbose = FALSE)
 #>   starting_values          NULL      
 #>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
+#>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
 
 # keep the factor-path draws too, and the burn-in, for trace plots
@@ -447,6 +456,7 @@ dfm_control("ind_dfm", keep_factor_draws = TRUE, keep_burn_in = TRUE)
 #>   starting_values          NULL      
 #>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
+#>   h_max                    -2.15     
 #>   keep_burn_in             TRUE        (default FALSE)
 
 # a reproducible fit, and one started from an explicit factor path
@@ -465,6 +475,7 @@ dfm_control("ind_dfm", seed = 2026)
 #>   starting_values          NULL      
 #>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
+#>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
 dfm_control("ind_dfm", starting_values = list(phi = 0.5))
 #> Control settings for ind_dfm()
@@ -481,5 +492,6 @@ dfm_control("ind_dfm", starting_values = list(phi = 0.5))
 #>   starting_values          <phi>       (default NULL)
 #>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
+#>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
 ```

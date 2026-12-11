@@ -73,6 +73,8 @@ weekly GDP nowcasts are derived.</p>
 <span>  serial_correlation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  fat_tails <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  time_varying_mean <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  factor_outliers <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sv_process <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"random_walk"</span>, <span class="st">"ar1"</span><span class="op">)</span>,</span>
 <span>  priors <span class="op">=</span> <span class="fu"><a href="dfm_priors.html">dfm_priors</a></span><span class="op">(</span><span class="st">"ind_dfm"</span><span class="op">)</span>,</span>
 <span>  control <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -169,6 +171,31 @@ On the Swiss WAI panel's pseudo-real-time backcast it made the backcast
 slightly better and the current quarter slightly worse, neither
 significantly, so it is an option to compare against rather than a
 default.</p></dd>
+
+
+<dt id="arg-factor-outliers">factor_outliers<a class="anchor" aria-label="anchor" href="#arg-factor-outliers"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, the factor's own innovations are
+Student-t given the volatility path: the innovation at week <code>t</code> is
+<code>exp(h_t) * sqrt(o_t) * z_t</code>, <code>o_t ~ IG(nu/2, nu/2)</code>, so a single extreme
+week such as March 2020 is carried by its <code>o_t</code> rather than by a jump in
+the volatility path <code>h</code>, which stays smooth (Antolin-Diaz, Drechsel and
+Petrella 2024). Unlike <code>fat_tails</code>, the outlier is common to all series,
+so the loadings keep being identified by it. <code>nu</code> is
+<code>priors$factor_outliers$nu</code>, 5 by default. The posterior mean of <code>o</code> is
+returned as <code>$factor_outliers</code>. Default <code>FALSE</code>, the published model.</p></dd>
+
+
+<dt id="arg-sv-process">sv_process<a class="anchor" aria-label="anchor" href="#arg-sv-process"></a></dt>
+<dd><p><code>"random_walk"</code> (default, the published model) or
+<code>"ar1"</code>. With <code>"ar1"</code> the factor's log-volatility <code>h</code> reverts to a level
+<code>mu</code> with persistence <code>phi_h</code>, both drawn, instead of following a random
+walk with an improper prior. <code>mu</code>'s prior is centred on the level that
+reproduces the target's robust variance; see <code><a href="dfm_priors.html">dfm_priors()</a></code>, "Factor
+outliers and a stationary volatility process". Under the random walk only
+the rejection bound <code>h_max</code> in <code><a href="dfm_control.html">dfm_control()</a></code> keeps <code>h</code> from drifting up,
+and the weekly factor from turning into noise that cancels within each
+quarter; <code>"ar1"</code> with <code>h_max = Inf</code> replaces that bound with a prior.
+Their posterior means are returned in <code>$pars</code> as <code>h_mu</code> and <code>h_phi</code>.</p></dd>
 
 
 <dt id="arg-priors">priors<a class="anchor" aria-label="anchor" href="#arg-priors"></a></dt>
@@ -302,6 +329,11 @@ around it, annualised like <code>factor</code>. <code>trend_bands</code> holds t
 cycle being <code>factor</code> with the full-sample mean in place of the trend.
 <code>pars$omega_m</code> is the variance of the trend's weekly steps on the
 standardised scale.</p></dd>
+
+<dt>factor_outliers</dt>
+<dd><p>Only with <code>factor_outliers = TRUE</code>: <code>ts</code>, the
+posterior mean of each week's factor-innovation multiplier <code>o</code>. Well
+above 1 marks a week the model treated as a common outlier.</p></dd>
 
 <dt>call</dt>
 <dd><p>The matched call.</p></dd>

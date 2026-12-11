@@ -24,6 +24,8 @@ fcast_dfm(
   serial_correlation = TRUE,
   fat_tails = FALSE,
   time_varying_mean = FALSE,
+  factor_outliers = FALSE,
+  sv_process = "random_walk",
   ncores = NULL,
   priors = dfm_priors("fcast_dfm"),
   control = NULL
@@ -104,6 +106,13 @@ fcast_dfm(
   [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
   Not implemented for this model yet: `TRUE` is an error. Not
   implemented for this model yet: `TRUE` is an error. Default `FALSE`.
+
+- factor_outliers, sv_process:
+
+  Factor outliers and a stationary volatility process, as in
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
+  Not implemented for this model yet: anything but the defaults is an
+  error.
 
 - ncores:
 

@@ -164,6 +164,7 @@ summary(fit)          # dispatches here
 #>   starting_values          NULL      
 #>   scale_exclude            NULL      
 #>   phi_sum_max              0.9       
+#>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
 #> 
 #>   (the specification above is stored with the fit, as $priors and $control)

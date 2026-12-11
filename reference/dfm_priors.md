@@ -120,6 +120,21 @@ The resolved values `l0` (the prior's sum of squares) and `V0` are
 filled in at fit time and stored with the fit. None of it is moved by
 `type`.
 
+## Factor outliers and a stationary volatility process
+
+With `ind_dfm(factor_outliers = TRUE)`, `factor_outliers = list(nu = 5)`
+sets the degrees of freedom of the Student-t factor innovations.
+
+With `ind_dfm(sv_process = "ar1")`, the factor's log-volatility `h`
+reverts to a level `mu` instead of following a random walk, and
+`sv_ar1 = list(mu0, M0, phi0, Phi0)` sets its priors: `mu ~ N(mu0, M0)`
+and a persistence `phi_h ~ N(phi0, Phi0)` restricted to `(-1, 1)`.
+`mu0 = NULL` (the default) centres the level on the data: the log-sd of
+a weekly innovation that, with a weekly persistence of 0.5, reproduces
+the robust variance (squared median absolute deviation) of the
+standardised target through its aggregation weights. Neither is moved by
+`type`.
+
 ## See also
 
 [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md),
@@ -145,6 +160,8 @@ dfm_priors("ind_dfm")
 #>   factor_var    c0 = 3, d0 = 0.01
 #>   kappa         nu = 5
 #>   trend         change_10y = 1, k0 = 100, initial_sd = 2
+#>   factor_outliers nu = 5
+#>   sv_ar1        mu0 = <from data>, M0 = 0.0625, phi0 = 0.95, Phi0 = 0.0025
 #> 
 #> <from data> entries follow the model's published rule in terms of t or p.
 
@@ -162,6 +179,8 @@ dfm_priors("ind_dfm", type = "uninformative")
 #>   factor_var    c0 = 3, d0 = 1e-09
 #>   kappa         nu = 5
 #>   trend         change_10y = 1, k0 = 100, initial_sd = 2
+#>   factor_outliers nu = 5
+#>   sv_ar1        mu0 = <from data>, M0 = 0.0625, phi0 = 0.95, Phi0 = 0.0025
 #> 
 #> <from data> entries follow the model's published rule in terms of t or p.
 

@@ -154,6 +154,19 @@ around the full-sample mean, <code>m[1] ~ N(0, (initial_sd / u)^2)</code>.</p></
 at fit time and stored with the fit. None of it is moved by <code>type</code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="factor-outliers-and-a-stationary-volatility-process">Factor outliers and a stationary volatility process<a class="anchor" aria-label="anchor" href="#factor-outliers-and-a-stationary-volatility-process"></a></h2>
+    <p>With <code>ind_dfm(factor_outliers = TRUE)</code>, <code>factor_outliers = list(nu = 5)</code> sets
+the degrees of freedom of the Student-t factor innovations.</p>
+<p>With <code>ind_dfm(sv_process = "ar1")</code>, the factor's log-volatility <code>h</code> reverts
+to a level <code>mu</code> instead of following a random walk, and
+<code>sv_ar1 = list(mu0, M0, phi0, Phi0)</code> sets its priors: <code>mu ~ N(mu0, M0)</code> and a
+persistence <code>phi_h ~ N(phi0, Phi0)</code> restricted to <code>(-1, 1)</code>. <code>mu0 = NULL</code>
+(the default) centres the level on the data: the log-sd of a weekly
+innovation that, with a weekly persistence of 0.5, reproduces the robust
+variance (squared median absolute deviation) of the standardised target
+through its aggregation weights. Neither is moved by <code>type</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="ind_dfm.html">ind_dfm()</a></code>, <code><a href="fcast_dfm.html">fcast_dfm()</a></code></p>
 <p>Other model specification:
@@ -176,6 +189,8 @@ at fit time and stored with the fit. None of it is moved by <code>type</code>.</
 <span class="r-out co"><span class="r-pr">#&gt;</span>   factor_var    c0 = 3, d0 = 0.01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   kappa         nu = 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   trend         change_10y = 1, k0 = 100, initial_sd = 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   factor_outliers nu = 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sv_ar1        mu0 = &lt;from data&gt;, M0 = 0.0625, phi0 = 0.95, Phi0 = 0.0025</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;from data&gt; entries follow the model's published rule in terms of t or p.</span>
 <span class="r-in"><span></span></span>
@@ -193,6 +208,8 @@ at fit time and stored with the fit. None of it is moved by <code>type</code>.</
 <span class="r-out co"><span class="r-pr">#&gt;</span>   factor_var    c0 = 3, d0 = 1e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   kappa         nu = 5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   trend         change_10y = 1, k0 = 100, initial_sd = 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   factor_outliers nu = 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sv_ar1        mu0 = &lt;from data&gt;, M0 = 0.0625, phi0 = 0.95, Phi0 = 0.0025</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;from data&gt; entries follow the model's published rule in terms of t or p.</span>
 <span class="r-in"><span></span></span>
