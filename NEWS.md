@@ -139,6 +139,11 @@
 
 ## New features
 
+* **`mfbdfm_plot_weighted()`**: small multiples of every standardised series
+  times its factor loading, ordered by the loading, with the factor behind
+  each panel, for both models; `file =` saves it as a PDF. For inspecting a
+  fit, not for the WAI website.
+
 * **`dfm_control(scale_exclude = c(from, to))`** (#190), for both models: each series' mean and standard deviation, which both models
   standardise by, are computed without that period, though its data are still
   used. `c(2020, 2021.5)` keeps the COVID-19 swings from setting the scale that

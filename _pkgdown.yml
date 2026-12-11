@@ -39,6 +39,7 @@ reference:
   - print.summary.mfbdfm_fit
   - mfbdfm_contributions
   - mfbdfm_news
+  - mfbdfm_plot_weighted
 
 - title: Posterior draws & convergence diagnostics
   desc: >
