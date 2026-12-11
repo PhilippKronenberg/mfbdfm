@@ -63,6 +63,7 @@ evaluation date.</p>
 <span>  stochastic_volatility <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  serial_correlation <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  fat_tails <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  time_varying_mean <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  output_dir <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  extend_to <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  control <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -140,6 +141,21 @@ large common episode, such as the COVID-19 recession, the errors can
 explain that episode as an outlier in each series separately. The
 loadings then shrink towards zero and the factor loses its tie to the
 indicators. On the Swiss WAI panel this made the backcast markedly worse.</p></dd>
+
+
+<dt id="arg-time-varying-mean">time_varying_mean<a class="anchor" aria-label="anchor" href="#arg-time-varying-mean"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, the target's mean growth is
+not a constant: its growth is a cycle <code>f</code>, which the indicators load on,
+plus a trend <code>m</code>, a slow weekly random walk that only the target sees
+(Antolin-Diaz, Drechsel and Petrella 2017). The two are drawn jointly. The
+activity factor stays the target's growth rate, trend plus cycle; the
+parts are returned as <code>$trend</code> and <code>$cycle</code>. How fast the trend may move
+is set by <code>priors$trend</code>, see <code><a href="dfm_priors.html">dfm_priors()</a></code>. Default <code>FALSE</code>, the
+published model with a constant mean.
+On the Swiss WAI panel's pseudo-real-time backcast it made the backcast
+slightly better and the current quarter slightly worse, neither
+significantly, so it is an option to compare against rather than a
+default.</p></dd>
 
 
 <dt id="arg-output-dir">output_dir<a class="anchor" aria-label="anchor" href="#arg-output-dir"></a></dt>

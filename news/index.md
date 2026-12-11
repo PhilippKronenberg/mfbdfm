@@ -237,6 +237,30 @@
   third, with the same pseudo real-time accuracy (RMSE ratio 1.03 over
   40 dates).
 
+- **`ind_dfm(time_varying_mean = TRUE)`: a trend in mean growth**
+  ([\#181](https://github.com/PhilippKronenberg/mfbdfm/issues/181)). The
+  target’s growth becomes a cycle, which the indicators load on, plus a
+  slow weekly random walk that only the target sees (Antolin-Diaz,
+  Drechsel and Petrella 2017). The two are drawn jointly, since given
+  the target’s observations either one pins the other. The activity
+  factor stays the target’s growth, trend plus cycle; the parts are
+  returned as `$trend` (with `$trend_bands`) and `$cycle`.
+  [`dfm_priors()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_priors.md)
+  gains `trend`, calibrated in annualised points: by default the trend’s
+  10-year change has a prior standard deviation of 1 point.
+  [`run_wai_adj()`](https://philippkronenberg.github.io/mfbdfm/reference/run_wai_adj.md)
+  passes the argument on. The default is `FALSE`, which leaves every
+  result unchanged. Contributions, news,
+  [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md)
+  and [`logLik()`](https://rdrr.io/r/stats/logLik.html) do not support
+  it yet and say so.
+  [`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md)
+  takes the argument for parity, and `TRUE` is an error there. **This is
+  an opt-in option, not a recommended default.** On the WAI panel’s
+  pseudo-real-time backcast (106 dates, 2010–2026) it lowered the RMSE
+  of the backcast against the first release by 6% and raised that of the
+  current quarter by 7%, neither significant (p = 0.12 and 0.08).
+
 - **`ind_dfm(fat_tails = TRUE)`: Student-t measurement errors**
   ([\#180](https://github.com/PhilippKronenberg/mfbdfm/issues/180)).
   Every series except `target` gets a variance multiplier

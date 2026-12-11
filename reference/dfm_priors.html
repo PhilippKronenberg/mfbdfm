@@ -136,6 +136,24 @@ innovation's variance is <code>sigma * kappa</code>, <code>kappa ~ IG(nu/2, nu/2
 moved by <code>type</code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="time-varying-mean-growth">Time-varying mean growth<a class="anchor" aria-label="anchor" href="#time-varying-mean-growth"></a></h2>
+    <p>With <code>ind_dfm(time_varying_mean = TRUE)</code>, the target's growth is a cycle <code>f</code>
+plus a trend <code>m</code>, a weekly random walk with steps of variance <code>omega_m</code>
+(#181). <code>trend = list(change_10y = 1, k0 = 100, initial_sd = 2)</code> calibrates
+it in annualised percentage points of the target:</p><ul><li><p><code>change_10y</code>: the prior standard deviation of the change in trend growth
+over ten years. <code>omega_m</code> gets an inverse-gamma prior with mean
+<code>(change_10y / u)^2 / (10 * freq)</code>, where <code>u = 100 * freq * sd</code> converts
+the standardised weekly trend into annualised percent, <code>freq</code> is the
+number of weeks per year and <code>sd</code> the target's standard deviation.</p></li>
+<li><p><code>k0</code>: the prior's weight, in pseudo-observations. The default 100 keeps the
+trend slow: left to the data, the random walk would also absorb part of
+the cycle.</p></li>
+<li><p><code>initial_sd</code>: the prior standard deviation of the trend's starting value
+around the full-sample mean, <code>m[1] ~ N(0, (initial_sd / u)^2)</code>.</p></li>
+</ul><p>The resolved values <code>l0</code> (the prior's sum of squares) and <code>V0</code> are filled in
+at fit time and stored with the fit. None of it is moved by <code>type</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="ind_dfm.html">ind_dfm()</a></code>, <code><a href="fcast_dfm.html">fcast_dfm()</a></code></p>
 <p>Other model specification:
@@ -157,6 +175,7 @@ moved by <code>type</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   omega         k0 = &lt;from data&gt;, l0 = &lt;from data&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   factor_var    c0 = 3, d0 = 0.01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   kappa         nu = 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   trend         change_10y = 1, k0 = 100, initial_sd = 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;from data&gt; entries follow the model's published rule in terms of t or p.</span>
 <span class="r-in"><span></span></span>
@@ -173,6 +192,7 @@ moved by <code>type</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   omega         k0 = 3, l0 = 1e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   factor_var    c0 = 3, d0 = 1e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   kappa         nu = 5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   trend         change_10y = 1, k0 = 100, initial_sd = 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;from data&gt; entries follow the model's published rule in terms of t or p.</span>
 <span class="r-in"><span></span></span>

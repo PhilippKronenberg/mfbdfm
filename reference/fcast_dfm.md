@@ -23,6 +23,7 @@ fcast_dfm(
   stochastic_volatility = TRUE,
   serial_correlation = TRUE,
   fat_tails = FALSE,
+  time_varying_mean = FALSE,
   ncores = NULL,
   priors = dfm_priors("fcast_dfm"),
   control = NULL
@@ -96,8 +97,13 @@ fcast_dfm(
 
   Logical. Student-t measurement errors, as in
   [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
-  Not implemented for this model yet: `TRUE` is an error. Default
-  `FALSE`.
+
+- time_varying_mean:
+
+  Logical. A trend in the target's mean growth, as in
+  [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
+  Not implemented for this model yet: `TRUE` is an error. Not
+  implemented for this model yet: `TRUE` is an error. Default `FALSE`.
 
 - ncores:
 

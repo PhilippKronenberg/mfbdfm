@@ -21,6 +21,7 @@ run_wai_adj(
   stochastic_volatility = TRUE,
   serial_correlation = TRUE,
   fat_tails = FALSE,
+  time_varying_mean = FALSE,
   output_dir = NULL,
   extend_to = NULL,
   control = NULL
@@ -99,6 +100,22 @@ run_wai_adj(
   then shrink towards zero and the factor loses its tie to the
   indicators. On the Swiss WAI panel this made the backcast markedly
   worse.
+
+- time_varying_mean:
+
+  Logical. If `TRUE`, the target's mean growth is not a constant: its
+  growth is a cycle `f`, which the indicators load on, plus a trend `m`,
+  a slow weekly random walk that only the target sees (Antolin-Diaz,
+  Drechsel and Petrella 2017). The two are drawn jointly. The activity
+  factor stays the target's growth rate, trend plus cycle; the parts are
+  returned as `$trend` and `$cycle`. How fast the trend may move is set
+  by `priors$trend`, see
+  [`dfm_priors()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_priors.md).
+  Default `FALSE`, the published model with a constant mean. On the
+  Swiss WAI panel's pseudo-real-time backcast it made the backcast
+  slightly better and the current quarter slightly worse, neither
+  significantly, so it is an option to compare against rather than a
+  default.
 
 - output_dir:
 

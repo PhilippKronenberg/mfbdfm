@@ -94,6 +94,32 @@ series: each innovation's variance is `sigma * kappa`,
 `kappa ~ IG(nu/2, nu/2)`. Smaller `nu` means heavier tails; the Gaussian
 model is `fat_tails = FALSE`. It is not moved by `type`.
 
+## Time-varying mean growth
+
+With `ind_dfm(time_varying_mean = TRUE)`, the target's growth is a cycle
+`f` plus a trend `m`, a weekly random walk with steps of variance
+`omega_m` (#181).
+`trend = list(change_10y = 1, k0 = 100, initial_sd = 2)` calibrates it
+in annualised percentage points of the target:
+
+- `change_10y`: the prior standard deviation of the change in trend
+  growth over ten years. `omega_m` gets an inverse-gamma prior with mean
+  `(change_10y / u)^2 / (10 * freq)`, where `u = 100 * freq * sd`
+  converts the standardised weekly trend into annualised percent, `freq`
+  is the number of weeks per year and `sd` the target's standard
+  deviation.
+
+- `k0`: the prior's weight, in pseudo-observations. The default 100
+  keeps the trend slow: left to the data, the random walk would also
+  absorb part of the cycle.
+
+- `initial_sd`: the prior standard deviation of the trend's starting
+  value around the full-sample mean, `m[1] ~ N(0, (initial_sd / u)^2)`.
+
+The resolved values `l0` (the prior's sum of squares) and `V0` are
+filled in at fit time and stored with the fit. None of it is moved by
+`type`.
+
 ## See also
 
 [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md),
@@ -118,6 +144,7 @@ dfm_priors("ind_dfm")
 #>   omega         k0 = <from data>, l0 = <from data>
 #>   factor_var    c0 = 3, d0 = 0.01
 #>   kappa         nu = 5
+#>   trend         change_10y = 1, k0 = 100, initial_sd = 2
 #> 
 #> <from data> entries follow the model's published rule in terms of t or p.
 
@@ -134,6 +161,7 @@ dfm_priors("ind_dfm", type = "uninformative")
 #>   omega         k0 = 3, l0 = 1e-09
 #>   factor_var    c0 = 3, d0 = 1e-09
 #>   kappa         nu = 5
+#>   trend         change_10y = 1, k0 = 100, initial_sd = 2
 #> 
 #> <from data> entries follow the model's published rule in terms of t or p.
 
