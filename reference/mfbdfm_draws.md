@@ -169,7 +169,8 @@ Other model functions:
 [`mfbdfm_diagnostics()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_diagnostics.md),
 [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md),
 [`mfbdfm_news()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md),
-[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md)
+[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md),
+[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
 
 ## Examples
 
@@ -368,15 +369,15 @@ dim(fit$draws$parameters)
 # the stored means are the means of the retained draws
 max(abs(colMeans(fit$draws$parameters[, 1:8]) -
           as.numeric(fit$pars$lambda)[1:8]))
-#> [1] 8.881784e-16
+#> [1] 1.332268e-15
 
 head(as.data.frame(fit$draws, which = "phi"))
 #>   parameter iteration     value    phase
-#> 1      phi1        21 0.8494050 sampling
-#> 2      phi1        22 0.8166318 sampling
-#> 3      phi1        23 0.8028827 sampling
-#> 4      phi1        24 0.8264156 sampling
-#> 5      phi1        25 0.8237053 sampling
-#> 6      phi1        26 0.8255987 sampling
+#> 1      phi1        21 0.8680105 sampling
+#> 2      phi1        22 0.8404176 sampling
+#> 3      phi1        23 0.8143101 sampling
+#> 4      phi1        24 0.8373128 sampling
+#> 5      phi1        25 0.8415614 sampling
+#> 6      phi1        26 0.8360151 sampling
 # }
 ```

@@ -239,12 +239,8 @@ fit <- fcast_dfm(mfbdfm_example_data, q = 2, length_sample = 20, burn_in = 5)
   |                                                                            
   |======================================================================| 100%
 #> running rotation of each draw..
-#> Rotation iteration 1: convergence 1.3e-07
-#> Rotation iteration 2: convergence 3.94e-08
-#> Rotation iteration 3: convergence 1.3e-08
-#> Rotation iteration 4: convergence 4.28e-09
-#> Rotation iteration 5: convergence 1.4e-09
-#> Warning: Rotation did not converge after 5 iterations (last change 1.4e-09, criterion "mean", tolerance 1e-09). Factor draws may not be rotated onto a common reference; consider raising `rotation_max_iter` in dfm_control().
+#> Rotation iteration 1: convergence 1.36e-08
+#> Rotation iteration 2: convergence 2.01e-11
 #> running identification..
 #> processing output..
 fit
@@ -268,7 +264,7 @@ fit
 #>     2025.250     0.0012     0.0012     0.0012     0.0012
 #>     2025.500    -0.0044    -0.0044    -0.0044    -0.0044
 #>     2025.750     0.0015     0.0015     0.0015     0.0015
-#>     2026.000         NA     0.0008    -0.0259     0.0275
+#>     2026.000         NA     0.0057    -0.0118     0.0232
 #> 
 #>   1 of 45 periods have no observed value (nowcast/backcast).
 #> 
@@ -311,39 +307,39 @@ fit
 #> mfbdfm_table_nowcast()
 #> Draws: $draws, mfbdfm_diagnostics()
 coef(fit)          # a q-column matrix here, a vector for ind_dfm()
-#>                                  factor1      factor2
-#> ch.fso.rtt.ind.r.noga0801.sa -0.11614185 -0.023241598
-#> ch.ozd.e.wa.index.re.d11     -0.03344327 -0.033298774
-#> SWISSMI                      -0.20132190  0.005643735
-#> traffic_PW                   -0.48952469 -0.247890867
-#> electricity_out              -0.05136667 -0.055091962
-#> ch.seco.gdp.real.gdp.ssa     -0.06667733 -0.105825054
-#> SWPMIPROQ                     0.05105061 -0.599251431
-#> Arbeitsmarkt                 -0.26193214 -0.111643061
+#>                                  factor1     factor2
+#> ch.fso.rtt.ind.r.noga0801.sa  0.04463192 -0.14117064
+#> ch.ozd.e.wa.index.re.d11     -0.01033634 -0.11165494
+#> SWISSMI                      -0.13757940 -0.13048071
+#> traffic_PW                   -0.03285064 -0.64146998
+#> electricity_out               0.04763507 -0.04430997
+#> ch.seco.gdp.real.gdp.ssa     -0.02393498 -0.19138596
+#> SWPMIPROQ                    -0.61158370 -0.06234221
+#> Arbeitsmarkt                 -0.05182567 -0.22379261
 screeplot(fit)     # share of panel variance per rotated factor
 
 head(as.data.frame(fit))
-#>       time   factor1 factor1_lower factor1_upper    factor2 factor2_lower
-#> 1 2014.542 0.3891046     -1.986084      2.764293 -0.3040175     -2.302868
-#> 2 2014.562 0.1830946     -3.305745      3.671934 -0.5435117     -3.379361
-#> 3 2014.583 0.3322598     -1.833357      2.497877 -0.4383906     -3.246427
-#> 4 2014.604 0.3113668     -2.705500      3.328234 -0.3124634     -3.092800
-#> 5 2014.625 0.2599294     -2.635831      3.155690 -0.3898384     -3.055476
-#> 6 2014.646 0.1691983     -3.075359      3.413756 -0.1616238     -1.733753
+#>       time     factor1 factor1_lower factor1_upper     factor2 factor2_lower
+#> 1 2014.542 -0.16421868     -1.694782      1.366345 -0.40225144     -2.633969
+#> 2 2014.562  0.14153879     -1.635528      1.918606 -0.14838707     -1.921870
+#> 3 2014.583  0.11503687     -2.124296      2.354370  0.04930162     -1.747205
+#> 4 2014.604 -0.17261303     -3.185815      2.840589 -0.36708410     -2.528592
+#> 5 2014.625  0.08491221     -2.332038      2.501862 -0.13437969     -2.824233
+#> 6 2014.646  0.62711578     -1.530907      2.785139 -0.26300973     -2.924861
 #>   factor2_upper
-#> 1      1.694833
-#> 2      2.292338
-#> 3      2.369646
-#> 4      2.467873
-#> 5      2.275799
-#> 6      1.410506
+#> 1      1.829467
+#> 2      1.625096
+#> 3      1.845808
+#> 4      1.794424
+#> 5      2.555473
+#> 6      2.398842
 logLik(fit)
-#> 'log Lik.' -3263.138 (df=36)
+#> 'log Lik.' -3210.769 (df=36)
 BIC(fit)           # approximate here - see ?ind_dfm_methods
-#> [1] 6809.103
+#> [1] 6704.366
 mfbdfm_nowcast(fit, last = TRUE)
-#>   time      nowcast         sd       lower      upper
-#> 1 2026 0.0008331184 0.01361889 -0.02585941 0.02752565
+#>   time     nowcast          sd       lower      upper
+#> 1 2026 0.005699874 0.008936855 -0.01181604 0.02321579
 
 plot(fit)                       # one panel per factor
 

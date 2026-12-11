@@ -93,7 +93,8 @@ Other model functions:
 [`mfbdfm_diagnostics()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_diagnostics.md),
 [`mfbdfm_draws`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_draws.md),
 [`mfbdfm_news()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md),
-[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md)
+[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md),
+[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
 
 ## Examples
 
@@ -349,11 +350,11 @@ fit <- ind_dfm(mfbdfm_example_data, length_sample = 100, burn_in = 20)
 ex <- mfbdfm_exact(fit, n_draws = 5, paths = 4)
 ex
 #> Exact estimate over 5 parameter draws, 4 factor paths each
-#>   latest nowcast : 0.00077 (sd 0.00635, Monte Carlo error 0.00038)
-#>   latest factor  : 9.736 (sd 12.440)
+#>   latest nowcast : 0.00123 (sd 0.00654, Monte Carlo error 0.00048)
+#>   latest factor  : 10.030 (sd 13.404)
 utils::tail(ex$nowcast, 2)
-#>              Qtr1 Qtr2 Qtr3         Qtr4
-#> 2025                        0.0015062510
-#> 2026 0.0007660439                       
+#>             Qtr1 Qtr2 Qtr3        Qtr4
+#> 2025                       0.001506251
+#> 2026 0.001228379                      
 # }
 ```

@@ -698,7 +698,7 @@ draws, and <a href="ind_dfm_methods.html">ind_dfm_methods</a> for the <code>prin
 <span class="r-out co"><span class="r-pr">#&gt;</span>               Qtr1          Qtr2          Qtr3          Qtr4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2015 -0.0005456292  0.0016734822  0.0070060618  0.0073792162</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2016  0.0034292630  0.0027131786  0.0023326706  0.0004949588</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2017  0.0026201805  0.0080288959  0.0079215772  0.0100128250</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2017  0.0026201805  0.0080288959  0.0079215772  0.0100128251</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2018  0.0103582395  0.0073476294 -0.0014075064  0.0052685248</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2019  0.0020118178  0.0065040392  0.0030230680  0.0019994029</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2020 -0.0107537191 -0.0657944637  0.0590157120  0.0091009801</span>
@@ -707,27 +707,27 @@ draws, and <a href="ind_dfm_methods.html">ind_dfm_methods</a> for the <code>prin
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2023  0.0061922769 -0.0036206366  0.0045566291  0.0036724641</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2024 -0.0011813888  0.0078461420  0.0029017371  0.0051754696</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2025  0.0078585022  0.0012306401 -0.0044005708  0.0015063374</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 -0.0023499176                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 -0.0010844202                                          </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># an error margin from the posterior variance, and the nowcasts that are</span></span></span>
 <span class="r-in"><span><span class="co"># precise enough to use (see "Forecast horizon and error margins")</span></span></span>
 <span class="r-in"><span><span class="va">half_width</span> <span class="op">&lt;-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">nowcast_var</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>nowcast <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">nowcast</span>, half_width <span class="op">=</span> <span class="va">half_width</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              nowcast   half_width</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q2  0.001230640 9.605866e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q3 -0.004400571 1.057995e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q4  0.001506337 8.508158e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 Q1 -0.002349918 1.590734e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q2  0.001230640 9.605726e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q3 -0.004400571 1.057986e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q4  0.001506337 8.508208e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 Q1 -0.001084420 1.595628e-02</span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">nowcast</span><span class="op">[</span><span class="va">half_width</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -0.0005456292  0.0016734822  0.0070060618  0.0073792162  0.0034292630</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [6]  0.0027131786  0.0023326706  0.0004949588  0.0026201805  0.0080288959</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [11]  0.0079215772  0.0100128250  0.0103582395  0.0073476294 -0.0014075064</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11]  0.0079215772  0.0100128251  0.0103582395  0.0073476294 -0.0014075064</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [16]  0.0052685248  0.0020118178  0.0065040392  0.0030230680  0.0019994029</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [21] -0.0107537191 -0.0657944637  0.0590157120  0.0091009801  0.0059674656</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [26]  0.0253669372  0.0197807886  0.0101044575  0.0023578164  0.0068061945</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [31]  0.0049971056  0.0020752306  0.0061922769 -0.0036206366  0.0045566291</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [36]  0.0036724641 -0.0011813888  0.0078461420  0.0029017371  0.0051754696</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [41]  0.0078585022  0.0012306401 -0.0044005708  0.0015063374 -0.0023499176</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [41]  0.0078585022  0.0012306401 -0.0044005708  0.0015063374 -0.0010844202</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

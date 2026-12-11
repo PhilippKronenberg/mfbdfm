@@ -109,6 +109,8 @@ that go with both.
 - [`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md)
   [`print(`*`<mfbdfm_quality>`*`)`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md)
   : Quality checks on a fit's published quantities
+- [`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
+  : Quality checks across several chains of one model
 
 ## Tables from a fitted model
 

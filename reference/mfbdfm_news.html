@@ -314,7 +314,8 @@ to the news), <code><a href="cut_data_real_time.html">cut_data_real_time()</a></
 <code><a href="mfbdfm_diagnostics.html">mfbdfm_diagnostics()</a></code>,
 <code><a href="mfbdfm_draws.html">mfbdfm_draws</a></code>,
 <code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code>,
-<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code></p></div>
+<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code>,
+<code><a href="mfbdfm_quality_chains.html">mfbdfm_quality_chains()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -472,21 +473,21 @@ to the news), <code><a href="cut_data_real_time.html">cut_data_real_time()</a></
 <span class="r-out co"><span class="r-pr">#&gt;</span>   revised           : 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   by                : series</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   nowcast, old vintage        -0.0025</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     + news                     0.0044</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   nowcast, old vintage        -0.0044</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     + news                     0.0063</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     + data revisions           0.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   nowcast, new vintage         0.0020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   nowcast, new vintage         0.0018</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     parameter revision            not computed (supply `new_fit`)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Impact on the nowcast, by series:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   traffic_PW                                    0.00468</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Arbeitsmarkt                                  0.00062</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   SWISSMI                                      -0.00057</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   traffic_PW                                    0.00627</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Arbeitsmarkt                                  0.00095</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SWISSMI                                      -0.00067</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   electricity_out                               0.00043</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ch.fso.rtt.ind.r.noga0801.sa                 -0.00039</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   electricity_out                               0.00037</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   SWPMIPROQ                                    -0.00019</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ch.ozd.e.wa.index.re.d11                     -0.00009</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SWPMIPROQ                                    -0.00024</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ch.ozd.e.wa.index.re.d11                     -0.00010</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The nowcasts above plug in the posterior mean parameters rather than</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> averaging over them (the fit's own nowcast does not reach this period). See ?mfbdfm_news.</span>
@@ -495,19 +496,19 @@ to the news), <code><a href="cut_data_real_time.html">cut_data_real_time()</a></
 <span class="r-out co"><span class="r-pr">#&gt;</span> as.data.frame(), plot()</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">nw</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   term                       series group     time        actual      forecast</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.583 -0.0093429518 -6.926519e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.667  0.0192134823 -2.435828e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 news ch.fso.rtt.ind.r.noga0801.sa  &lt;NA&gt; 2025.750  0.0009828011  7.312136e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.750 -0.0104906855  7.182682e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 news ch.fso.rtt.ind.r.noga0801.sa  &lt;NA&gt; 2025.833 -0.0022618882 -7.618493e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.833 -0.0062227954 -1.308841e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.583 -0.0093429518 -0.0070647007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.667  0.0192134823 -0.0023358769</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 news ch.fso.rtt.ind.r.noga0801.sa  &lt;NA&gt; 2025.750  0.0009828011  0.0006099462</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.750 -0.0104906855 -0.0001055353</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 news ch.fso.rtt.ind.r.noga0801.sa  &lt;NA&gt; 2025.833 -0.0022618882 -0.0005210917</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 news     ch.ozd.e.wa.index.re.d11  &lt;NA&gt; 2025.833 -0.0062227954 -0.0011190358</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            news         gain        impact</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.0024164327 -0.001697371  4.101584e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  0.0216493098 -0.005581584 -1.208374e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  0.0002515875 -0.005734460 -1.442718e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 -0.0104978682 -0.004952667  5.199244e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 -0.0015000388  0.005382546 -8.074027e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 -0.0049139540  0.004813891 -2.365524e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.0022782511 -0.001899302  4.327088e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  0.0215493592 -0.006312405 -1.360283e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  0.0003728548 -0.006413828 -2.391427e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 -0.0103851503 -0.005770043  5.992276e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 -0.0017407964  0.005782154 -1.006555e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 -0.0051037596  0.005391699 -2.751794e-05</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the impacts add up to the revision, by construction</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">nw</span><span class="op">)</span></span></span>

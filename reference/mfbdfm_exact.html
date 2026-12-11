@@ -125,7 +125,8 @@ sampling, so its draws are not comparable before that step.</p>
 <code><a href="mfbdfm_diagnostics.html">mfbdfm_diagnostics()</a></code>,
 <code><a href="mfbdfm_draws.html">mfbdfm_draws</a></code>,
 <code><a href="mfbdfm_news.html">mfbdfm_news()</a></code>,
-<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code></p></div>
+<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code>,
+<code><a href="mfbdfm_quality_chains.html">mfbdfm_quality_chains()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -381,12 +382,12 @@ sampling, so its draws are not comparable before that step.</p>
 <span class="r-in"><span><span class="va">ex</span> <span class="op">&lt;-</span> <span class="fu">mfbdfm_exact</span><span class="op">(</span><span class="va">fit</span>, n_draws <span class="op">=</span> <span class="fl">5</span>, paths <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">ex</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Exact estimate over 5 parameter draws, 4 factor paths each</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   latest nowcast : 0.00077 (sd 0.00635, Monte Carlo error 0.00038)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   latest factor  : 9.736 (sd 12.440)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   latest nowcast : 0.00123 (sd 0.00654, Monte Carlo error 0.00048)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   latest factor  : 10.030 (sd 13.404)</span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">ex</span><span class="op">$</span><span class="va">nowcast</span>, <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              Qtr1 Qtr2 Qtr3         Qtr4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2025                        0.0015062510</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 0.0007660439                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Qtr1 Qtr2 Qtr3        Qtr4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2025                       0.001506251</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 0.001228379                      </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

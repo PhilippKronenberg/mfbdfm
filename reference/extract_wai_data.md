@@ -104,12 +104,12 @@ head(result_wai$tab_gr_qoq)
 #> # A tibble: 6 × 3
 #>   time       name  value
 #>   <date>     <chr> <dbl>
-#> 1 2015-01-07 mean  -1.52
-#> 2 2015-01-14 mean  -2.62
-#> 3 2015-01-21 mean  -1.66
-#> 4 2015-01-28 mean  -3.96
-#> 5 2015-02-07 mean  -3.33
-#> 6 2015-02-14 mean   1.60
+#> 1 2015-01-07 mean  -1.74
+#> 2 2015-01-14 mean  -3.02
+#> 3 2015-01-21 mean  -2.14
+#> 4 2015-01-28 mean  -4.01
+#> 5 2015-02-07 mean  -3.10
+#> 6 2015-02-14 mean   1.38
 unlink(out, recursive = TRUE)
 # }
 ```

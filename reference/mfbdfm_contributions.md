@@ -193,7 +193,8 @@ Other model functions:
 [`mfbdfm_draws`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_draws.md),
 [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md),
 [`mfbdfm_news()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md),
-[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md)
+[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md),
+[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
 
 ## Examples
 
@@ -277,23 +278,23 @@ ct
 #> 
 #> Mean absolute contribution to the factor (standardized scale):
 #> 
-#>   ch.seco.gdp.real.gdp.ssa                      0.06156
-#>   SWPROPRCE                                     0.00241
-#>   SWISSMI                                       0.00140
-#>   SWCONPRCE                                     0.00092
+#>   ch.seco.gdp.real.gdp.ssa                      0.06194
+#>   SWPROPRCE                                     0.00233
+#>   SWISSMI                                       0.00117
+#>   SWCONPRCE                                     0.00079
 #> 
-#> Mean |residual| (parameter uncertainty, not explained by any series): 0.0148
+#> Mean |residual| (parameter uncertainty, not explained by any series): 0.0143
 #> 
 #> Full results: $contributions, $totals, $nowcast, $nowcast_totals;
 #> as.data.frame(), plot()
 head(as.data.frame(ct))
-#>       time                   series  factor contribution
-#> 1 2020.542 ch.seco.gdp.real.gdp.ssa factor1 -0.000864619
-#> 2 2020.562 ch.seco.gdp.real.gdp.ssa factor1 -0.001824688
-#> 3 2020.583 ch.seco.gdp.real.gdp.ssa factor1 -0.002847804
-#> 4 2020.604 ch.seco.gdp.real.gdp.ssa factor1 -0.004075012
-#> 5 2020.625 ch.seco.gdp.real.gdp.ssa factor1 -0.005650068
-#> 6 2020.646 ch.seco.gdp.real.gdp.ssa factor1 -0.007577410
+#>       time                   series  factor  contribution
+#> 1 2020.542 ch.seco.gdp.real.gdp.ssa factor1 -0.0009171223
+#> 2 2020.562 ch.seco.gdp.real.gdp.ssa factor1 -0.0019260871
+#> 3 2020.583 ch.seco.gdp.real.gdp.ssa factor1 -0.0030672423
+#> 4 2020.604 ch.seco.gdp.real.gdp.ssa factor1 -0.0044197516
+#> 5 2020.625 ch.seco.gdp.real.gdp.ssa factor1 -0.0061052424
+#> 6 2020.646 ch.seco.gdp.real.gdp.ssa factor1 -0.0081890510
 
 # the contributions add up to the smoothed factor, by construction
 agg <- tapply(as.data.frame(ct)$contribution, as.data.frame(ct)$time, sum)
@@ -315,10 +316,10 @@ mfbdfm_contributions(fit, by = "group", groups = grp)
 #> 
 #> Mean absolute contribution to the factor (standardized scale):
 #> 
-#>   real                                          0.06161
-#>   financial                                     0.00293
+#>   real                                          0.06199
+#>   financial                                     0.00276
 #> 
-#> Mean |residual| (parameter uncertainty, not explained by any series): 0.0148
+#> Mean |residual| (parameter uncertainty, not explained by any series): 0.0143
 #> 
 #> Full results: $contributions, $totals, $nowcast, $nowcast_totals;
 #> as.data.frame(), plot()

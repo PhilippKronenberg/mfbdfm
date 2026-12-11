@@ -75,9 +75,9 @@ matters for the 1:1 test-file convention below):
 | File | Contents |
 |----|----|
 | `ind_dfm.R` | [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md) — exported entry point, single-factor Kronenberg (2026) model |
-| `samplers.R` | Internal Gibbs samplers for [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md) (`run_sampling`, `gibbs_sweep`, `draw_*`); no exports. The target’s latent weeks are integrated out of the factor draw (#169), and a low-frequency series’ `rho`, `sigma` and `lambda` are drawn with its latent weeks integrated out (#170). Neither applies to [`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md) |
+| `samplers.R` | Internal Gibbs samplers for [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md) (`run_sampling`, `gibbs_sweep`, `draw_*`); no exports. The target’s latent weeks are integrated out of the factor draw (#169), and a low-frequency series’ `rho`, `sigma` and `lambda` are drawn with its latent weeks integrated out (#170). [`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md) does both since \#188, for every series below the highest frequency, the target included; `collapsed_regression()`, `series_obs()`, `draw_series_latent()` and `collapsed_rho_sigma()` are shared with it |
 | `fcast_dfm.R` | [`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md) — exported entry point, multi-factor Eckert et al. (2025) model |
-| `samplers_fcast.R` | Internal multi-factor samplers (`run_sampling_fcast`, `draw_*_fcast`); no exports |
+| `samplers_fcast.R` | Internal multi-factor samplers (`run_sampling_fcast`, `gibbs_sweep_fcast`, `sweep_context_fcast`, `draw_*_fcast`); no exports. Since \#188 the factors are drawn with the low-frequency series’ latent weeks integrated out, and those series’ `rho`, `sigma` and q loadings by `draw_low_frequency_fcast()` |
 | `rotation_fcast.R` | Post-hoc rotation/identification for [`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md) (`run_rotation_fcast`, `run_identification_fcast`, `get_d_fcast`, `create_h_fcast`, …); no exports |
 | `helpers_fcast.R` | Multi-factor packing/evaluation helpers (`theta2list_fcast`, `list2theta_fcast`, `companion_fcast`, `run_evaluation_fcast`, `get_factors_fcast`, `get_hfts_fcast`, `get_nowcast_fcast`); no exports |
 | `model-helpers.R` | [`create_inventory()`](https://philippkronenberg.github.io/mfbdfm/reference/create_inventory.md), [`prepare_data()`](https://philippkronenberg.github.io/mfbdfm/reference/prepare_data.md) + internal matrix builders (shared by both models) |
@@ -268,23 +268,40 @@ geweke_run()   # about 15 minutes on 4 cores; look at z and at attr(., "max_abs_
 Measured with 3 chains of 15,000 sweeps: corrected sampler max \|z\|
 2.24 over 19 moments, none above 3. With the default 4 chains of 20,000
 sweeps on the code of \#172 (2026-11-07), seeds 2026 and 7: max \|z\|
-1.78 and 1.97. **There is no `sigma_max` any more (#176)**: the cap at 5
-lay inside this prior’s tail and changed the chain’s stationary
-distribution (seed 2026 gave `sigma_wk` z = -5.5 with it), so it was
-removed from the sampler, not only from the test. The baseline fits
-never reached it. Any clip or rejection added to a draw is a change to a
-conditional and needs this test. With the paper’s `get_zmat()` swapped
-back in as a negative control, `lambda^2` comes out at 0.06 against the
-correct 1.00, z = -240. **Run it after any change to a conditional or to
-the order of draws.** It does not cover `h`, `omega`, `phi` or the
-factor variance, because `h`’s prior is improper and `draw_phi()` clips
-at zero: those are held nearly fixed. Options have their own switches:
-`geweke_run(fat = TRUE)` (#180), `trend = TRUE` (#181) and
-`outliers = TRUE` (#182; 2026-12-11, seed 2026: max \|z\| 2.44 over 24
-moments alone, 2.30 over 31 together with `trend = TRUE`).
-`sv_process = "ar1"` is not covered, as it needs stochastic volatility
-on. It covers only
-[`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md).
+1.78 and 1.97. After \#188’s change to the `rho` grid draw (2026-11-26,
+about 45 min each): 2.87 (`lambda_mo2`) and 2.51 (`sigma_mo`). Over
+those 38 moments a maximum that large comes up about 15% of the time by
+chance. The `sigma` moments lean slightly negative in both runs, so
+watch for that on the next run. **There is no `sigma_max` any more
+(#176)**: the cap at 5 lay inside this prior’s tail and changed the
+chain’s stationary distribution (seed 2026 gave `sigma_wk` z = -5.5 with
+it), so it was removed from the sampler, not only from the test. The
+baseline fits never reached it. Any clip or rejection added to a draw is
+a change to a conditional and needs this test. With the paper’s
+`get_zmat()` swapped back in as a negative control, `lambda^2` comes out
+at 0.06 against the correct 1.00, z = -240. **Run it after any change to
+a conditional or to the order of draws.** It does not cover `h`,
+`omega`, `phi` or the factor variance, because `h`’s prior is improper
+and `draw_phi()` clips at zero: those are held nearly fixed. Options
+have their own switches: `geweke_run(fat = TRUE)` (#180), `trend = TRUE`
+(#181) and `outliers = TRUE` (#182; 2026-12-11, seed 2026, on the code
+before \#188’s `rho` grid change: max \|z\| 2.44 over 24 moments alone,
+2.30 over 31 together with `trend = TRUE`). `sv_process = "ar1"` is not
+covered, as it needs stochastic volatility on. It covers only
+[`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md);
+`dev/geweke_fcast.R` is the multi-factor counterpart (#188).
+
+`dev/geweke_fcast.R` is the same test for
+[`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md)
+(#188): `geweke_fcast_run()` calls `gibbs_sweep_fcast()` on two weekly
+and two monthly series with q = 2, so the collapsed low-frequency draws
+are exercised. It needs about 1.7 hours on 4 cores. `phi` is held fixed
+and stochastic volatility is off. The moments are of the unrotated
+draws, and a monthly series’ `rho` enters through even powers only. On
+2026-11-25, with 4 chains of 20,000 sweeps and seed 2026, max \|z\| was
+1.94 over 25 moments. With `use_paper_zmat_fcast()` as the negative
+control (5,000 sweeps), the weekly `sum(lambda^2)` came out at 0.04
+against the correct 2.00, z = -429.
 
 ## Pre-commit verification
 
@@ -479,7 +496,11 @@ constraint.
   `rotation_fcast.R`). Only
   [`create_inventory()`](https://philippkronenberg.github.io/mfbdfm/reference/create_inventory.md),
   [`prepare_data()`](https://philippkronenberg.github.io/mfbdfm/reference/prepare_data.md),
-  `get_distributed_lags()` and `get_gmat()` are genuinely shared.
+  `get_distributed_lags()` and `get_gmat()` are genuinely shared, plus,
+  since \#188, the collapsed low-frequency machinery of `samplers.R`
+  (`series_obs()`, `collapsed_regression()`, `skip_weights()`,
+  `draw_series_latent()`, `collapsed_rho_sigma()`): a change there moves
+  both models, and `baseline_check()` shows it in both.
 - **[`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md)
   has no `q` argument, and both models honour
   `stochastic_volatility`/`serial_correlation`.** `hfdfm()` used to
@@ -620,8 +641,9 @@ constraint.
   platform.
 - testthat edition 3. **One test file per `R/` source file**
   (`tests/testthat/test-<name>.R` mirroring `R/<name>.R`), except
-  `samplers_fcast.R`, `globals.R`, `mfbdfm-package.R` which have no
-  exported/testable content and intentionally have no dedicated file
+  `globals.R`, `mfbdfm-package.R` which have no exported/testable
+  content (`samplers_fcast.R` has one since \#188,
+  `test-samplers_fcast.R`) and intentionally have no dedicated file
   (state this explicitly if asked, don’t silently skip).
 - Shared synthetic fixtures live in `tests/testthat/helper-synthetic.R`
   (`make_synth_dat()`, `make_synth_vintages()`, `make_synth_inputs()`),

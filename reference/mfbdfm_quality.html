@@ -106,10 +106,13 @@ is <code>TRUE</code> only if no row has <code>pass</code> of <code>FALSE</code>.
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For the latest unobserved nowcast (annualised percentage points), and for an
-<code><a href="ind_dfm.html">ind_dfm()</a></code> fit also for the latest weekly factor value and the mean of the
-latest 13 weeks. With <code>extend_to</code>, "latest" means the latest <em>observed</em> week
-and the latest quarter in <code>fit$nowcast</code>, not the forecast beyond them:</p>
+    <p>For the latest unobserved nowcast (annualised percentage points), the latest
+weekly value and the mean of the latest 13 weeks. For an <code><a href="ind_dfm.html">ind_dfm()</a></code> fit the
+weekly value is the factor; for a <code><a href="fcast_dfm.html">fcast_dfm()</a></code> fit it is the target's weekly
+common component, the target's loadings times the factors, on the same
+published scale, which no rotation changes. With <code>extend_to</code>, "latest" means
+the latest <em>observed</em> week and the latest quarter in <code>fit$nowcast</code>, not the
+forecast beyond them:</p>
 <dl><dt><code>ess</code></dt>
 <dd><p>Rank-normalised effective sample size, at least <code>ess_min</code>.</p></dd>
 
@@ -156,13 +159,15 @@ convergence of MCMC. <em>Bayesian Analysis</em>, 16(2), 667-718.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="mfbdfm_diagnostics.html">mfbdfm_diagnostics()</a></code> for every parameter, <code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code>.</p>
+    <div class="dont-index"><p><code><a href="mfbdfm_quality_chains.html">mfbdfm_quality_chains()</a></code> for several chains of one model,
+<code><a href="mfbdfm_diagnostics.html">mfbdfm_diagnostics()</a></code> for every parameter, <code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code>.</p>
 <p>Other model functions:
 <code><a href="mfbdfm_contributions.html">mfbdfm_contributions()</a></code>,
 <code><a href="mfbdfm_diagnostics.html">mfbdfm_diagnostics()</a></code>,
 <code><a href="mfbdfm_draws.html">mfbdfm_draws</a></code>,
 <code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code>,
-<code><a href="mfbdfm_news.html">mfbdfm_news()</a></code></p></div>
+<code><a href="mfbdfm_news.html">mfbdfm_news()</a></code>,
+<code><a href="mfbdfm_quality_chains.html">mfbdfm_quality_chains()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -440,18 +445,18 @@ convergence of MCMC. <em>Bayesian Analysis</em>, 16(2), 667-718.
 <span class="r-in"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">mfbdfm_quality</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">q</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Quality checks: FAIL </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest nowcast: ess               75.33   limit 400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest nowcast: mcse             0.3891   limit 0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ok   latest nowcast: rhat             0.9961   limit 1.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest week: ess                  94.15   limit 400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest week: mcse                0.8263   limit 0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ok   latest week: rhat                 1.006   limit 1.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest 13 weeks: ess              61.17   limit 400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest 13 weeks: mcse            0.5797   limit 0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ok   latest 13 weeks: rhat            0.9951   limit 1.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ok   anchor                        8.689e-08   limit 0.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest nowcast: ess               68.84   limit 400</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest nowcast: mcse             0.4022   limit 0.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ok   latest nowcast: rhat              1.002   limit 1.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest week: ess                     85   limit 400</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest week: mcse                0.9032   limit 0.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest week: rhat                 1.015   limit 1.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest 13 weeks: ess              52.68   limit 400</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL latest 13 weeks: mcse            0.6537   limit 0.1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ok   latest 13 weeks: rhat              1.01   limit 1.01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ok   anchor                        8.688e-08   limit 0.001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ok   rho_fallback                          0   limit 0.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL parameters: smallest ess          3.502   limit 100</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   FAIL parameters: smallest ess           4.39   limit 100</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">q</span>, <span class="st">"pass"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

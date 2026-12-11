@@ -185,26 +185,26 @@ fit <- ind_dfm(flows = lapply(data_ch_dataset_test$flows[c(target, "SWISSMI")],
 #> processing output..
 mfbdfm_table_parameters(fit)
 #>    block                       parameter                   series         mean
-#> 1    phi                          phi[1]                     <NA> 8.373737e-01
-#> 2  sigma sigma[ch.seco.gdp.real.gdp.ssa] ch.seco.gdp.real.gdp.ssa 2.315294e-03
-#> 3  sigma                  sigma[SWISSMI]                  SWISSMI 8.140330e-01
-#> 4  sigma                sigma[SWCONPRCE]                SWCONPRCE 3.630393e-01
-#> 5  sigma                sigma[SWPROPRCE]                SWPROPRCE 3.730036e-01
-#> 6    rho   rho[ch.seco.gdp.real.gdp.ssa] ch.seco.gdp.real.gdp.ssa 2.737615e-06
-#> 7    rho                    rho[SWISSMI]                  SWISSMI 4.214309e-01
-#> 8    rho                  rho[SWCONPRCE]                SWCONPRCE 9.229226e-02
-#> 9    rho                  rho[SWPROPRCE]                SWPROPRCE 6.338087e-02
-#> 10 omega                           omega                     <NA> 9.734937e-03
+#> 1    phi                          phi[1]                     <NA> 8.144085e-01
+#> 2  sigma sigma[ch.seco.gdp.real.gdp.ssa] ch.seco.gdp.real.gdp.ssa 3.126742e-03
+#> 3  sigma                  sigma[SWISSMI]                  SWISSMI 8.150549e-01
+#> 4  sigma                sigma[SWCONPRCE]                SWCONPRCE 3.757244e-01
+#> 5  sigma                sigma[SWPROPRCE]                SWPROPRCE 3.579107e-01
+#> 6    rho   rho[ch.seco.gdp.real.gdp.ssa] ch.seco.gdp.real.gdp.ssa 4.531348e-07
+#> 7    rho                    rho[SWISSMI]                  SWISSMI 4.358552e-01
+#> 8    rho                  rho[SWCONPRCE]                SWCONPRCE 9.094001e-02
+#> 9    rho                  rho[SWPROPRCE]                SWPROPRCE 3.924484e-03
+#> 10 omega                           omega                     <NA> 9.700094e-03
 #>              sd         lower        upper fixed structural
-#> 1  0.0388536211  7.736251e-01 8.935136e-01 FALSE      FALSE
-#> 2  0.0029920332  9.191301e-04 1.047405e-02 FALSE       TRUE
-#> 3  0.0985532050  6.710386e-01 1.007245e+00 FALSE      FALSE
-#> 4  0.1043860468  2.406307e-01 5.759973e-01 FALSE      FALSE
-#> 5  0.1008795251  2.557930e-01 6.019079e-01 FALSE      FALSE
-#> 6  0.0000362697 -5.513735e-05 7.823439e-05 FALSE       TRUE
-#> 7  0.0339633195  3.727097e-01 4.883713e-01 FALSE      FALSE
-#> 8  0.8248035110 -8.747612e-01 8.552706e-01 FALSE      FALSE
-#> 9  0.7733813981 -8.661840e-01 8.130667e-01 FALSE      FALSE
-#> 10 0.0007848154  8.545245e-03 1.089630e-02 FALSE      FALSE
+#> 1  0.0526065279  7.356803e-01 8.865785e-01 FALSE      FALSE
+#> 2  0.0049503930  9.559159e-04 1.655912e-02 FALSE       TRUE
+#> 3  0.0650074567  7.277239e-01 9.445846e-01 FALSE      FALSE
+#> 4  0.1042067459  2.234931e-01 5.626404e-01 FALSE      FALSE
+#> 5  0.0680084426  2.555221e-01 4.876427e-01 FALSE      FALSE
+#> 6  0.0000349922 -6.001363e-05 5.870574e-05 FALSE       TRUE
+#> 7  0.0691056663  3.314488e-01 5.730638e-01 FALSE      FALSE
+#> 8  0.8059538297 -8.911793e-01 8.938595e-01 FALSE      FALSE
+#> 9  0.7881973053 -8.309325e-01 8.299013e-01 FALSE      FALSE
+#> 10 0.0008180877  8.404561e-03 1.107827e-02 FALSE      FALSE
 # }
 ```

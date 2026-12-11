@@ -220,7 +220,8 @@ the annualised <code>$factor</code>, which leaves the pre-sample periods <code>N
 <code><a href="mfbdfm_draws.html">mfbdfm_draws</a></code>,
 <code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code>,
 <code><a href="mfbdfm_news.html">mfbdfm_news()</a></code>,
-<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code></p></div>
+<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code>,
+<code><a href="mfbdfm_quality_chains.html">mfbdfm_quality_chains()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -304,23 +305,23 @@ the annualised <code>$factor</code>, which leaves the pre-sample periods <code>N
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mean absolute contribution to the factor (standardized scale):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ch.seco.gdp.real.gdp.ssa                      0.06156</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   SWPROPRCE                                     0.00241</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   SWISSMI                                       0.00140</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   SWCONPRCE                                     0.00092</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ch.seco.gdp.real.gdp.ssa                      0.06194</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SWPROPRCE                                     0.00233</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SWISSMI                                       0.00117</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   SWCONPRCE                                     0.00079</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean |residual| (parameter uncertainty, not explained by any series): 0.0148</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean |residual| (parameter uncertainty, not explained by any series): 0.0143</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full results: $contributions, $totals, $nowcast, $nowcast_totals;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> as.data.frame(), plot()</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       time                   series  factor contribution</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2020.542 ch.seco.gdp.real.gdp.ssa factor1 -0.000864619</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2020.562 ch.seco.gdp.real.gdp.ssa factor1 -0.001824688</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2020.583 ch.seco.gdp.real.gdp.ssa factor1 -0.002847804</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2020.604 ch.seco.gdp.real.gdp.ssa factor1 -0.004075012</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 2020.625 ch.seco.gdp.real.gdp.ssa factor1 -0.005650068</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 2020.646 ch.seco.gdp.real.gdp.ssa factor1 -0.007577410</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       time                   series  factor  contribution</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2020.542 ch.seco.gdp.real.gdp.ssa factor1 -0.0009171223</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2020.562 ch.seco.gdp.real.gdp.ssa factor1 -0.0019260871</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2020.583 ch.seco.gdp.real.gdp.ssa factor1 -0.0030672423</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2020.604 ch.seco.gdp.real.gdp.ssa factor1 -0.0044197516</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 2020.625 ch.seco.gdp.real.gdp.ssa factor1 -0.0061052424</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 2020.646 ch.seco.gdp.real.gdp.ssa factor1 -0.0081890510</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># the contributions add up to the smoothed factor, by construction</span></span></span>
 <span class="r-in"><span><span class="va">agg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span><span class="op">$</span><span class="va">contribution</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">ct</span><span class="op">)</span><span class="op">$</span><span class="va">time</span>, <span class="va">sum</span><span class="op">)</span></span></span>
@@ -342,10 +343,10 @@ the annualised <code>$factor</code>, which leaves the pre-sample periods <code>N
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Mean absolute contribution to the factor (standardized scale):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   real                                          0.06161</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   financial                                     0.00293</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   real                                          0.06199</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   financial                                     0.00276</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Mean |residual| (parameter uncertainty, not explained by any series): 0.0148</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Mean |residual| (parameter uncertainty, not explained by any series): 0.0143</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Full results: $contributions, $totals, $nowcast, $nowcast_totals;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> as.data.frame(), plot()</span>

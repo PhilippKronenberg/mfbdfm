@@ -64,12 +64,15 @@ attribute `pass` is `TRUE` only if no row has `pass` of `FALSE`.
 
 ## Details
 
-For the latest unobserved nowcast (annualised percentage points), and
-for an
+For the latest unobserved nowcast (annualised percentage points), the
+latest weekly value and the mean of the latest 13 weeks. For an
 [`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md)
-fit also for the latest weekly factor value and the mean of the latest
-13 weeks. With `extend_to`, "latest" means the latest *observed* week
-and the latest quarter in `fit$nowcast`, not the forecast beyond them:
+fit the weekly value is the factor; for a
+[`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md)
+fit it is the target's weekly common component, the target's loadings
+times the factors, on the same published scale, which no rotation
+changes. With `extend_to`, "latest" means the latest *observed* week and
+the latest quarter in `fit$nowcast`, not the forecast beyond them:
 
 - `ess`:
 
@@ -129,6 +132,8 @@ for assessing convergence of MCMC. *Bayesian Analysis*, 16(2), 667-718.
 
 ## See also
 
+[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
+for several chains of one model,
 [`mfbdfm_diagnostics()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_diagnostics.md)
 for every parameter,
 [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md).
@@ -138,7 +143,8 @@ Other model functions:
 [`mfbdfm_diagnostics()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_diagnostics.md),
 [`mfbdfm_draws`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_draws.md),
 [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md),
-[`mfbdfm_news()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md)
+[`mfbdfm_news()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md),
+[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
 
 ## Examples
 
@@ -416,18 +422,18 @@ fit <- ind_dfm(mfbdfm_example_data, length_sample = 200, burn_in = 50)
 q <- mfbdfm_quality(fit)
 q
 #> Quality checks: FAIL 
-#>   FAIL latest nowcast: ess               75.33   limit 400
-#>   FAIL latest nowcast: mcse             0.3891   limit 0.1
-#>   ok   latest nowcast: rhat             0.9961   limit 1.01
-#>   FAIL latest week: ess                  94.15   limit 400
-#>   FAIL latest week: mcse                0.8263   limit 0.1
-#>   ok   latest week: rhat                 1.006   limit 1.01
-#>   FAIL latest 13 weeks: ess              61.17   limit 400
-#>   FAIL latest 13 weeks: mcse            0.5797   limit 0.1
-#>   ok   latest 13 weeks: rhat            0.9951   limit 1.01
-#>   ok   anchor                        8.689e-08   limit 0.001
+#>   FAIL latest nowcast: ess               68.84   limit 400
+#>   FAIL latest nowcast: mcse             0.4022   limit 0.1
+#>   ok   latest nowcast: rhat              1.002   limit 1.01
+#>   FAIL latest week: ess                     85   limit 400
+#>   FAIL latest week: mcse                0.9032   limit 0.1
+#>   FAIL latest week: rhat                 1.015   limit 1.01
+#>   FAIL latest 13 weeks: ess              52.68   limit 400
+#>   FAIL latest 13 weeks: mcse            0.6537   limit 0.1
+#>   ok   latest 13 weeks: rhat              1.01   limit 1.01
+#>   ok   anchor                        8.688e-08   limit 0.001
 #>   ok   rho_fallback                          0   limit 0.01
-#>   FAIL parameters: smallest ess          3.502   limit 100
+#>   FAIL parameters: smallest ess           4.39   limit 100
 attr(q, "pass")
 #> [1] FALSE
 # }

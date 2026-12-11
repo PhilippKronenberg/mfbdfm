@@ -596,12 +596,10 @@ Switzerland. <em>Swiss Journal of Economics and Statistics</em>, 162, 10.
   |                                                                            
   |======================================================================| 100%</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> running rotation of each draw..</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 1: convergence 8.94e-07</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 2: convergence 3.21e-07</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 3: convergence 5.83e-08</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 4: convergence 8.28e-09</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 5: convergence 1.07e-09</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Rotation did not converge after 5 iterations (last change 1.07e-09, criterion "mean", tolerance 1e-09). Factor draws may not be rotated onto a common reference; consider raising `rotation_max_iter` in dfm_control().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 1: convergence 8.05e-07</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 2: convergence 4.52e-08</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 3: convergence 2.69e-09</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Rotation iteration 4: convergence 1.61e-10</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> running identification..</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> processing output..</span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
@@ -625,7 +623,7 @@ Switzerland. <em>Swiss Journal of Economics and Statistics</em>, 162, 10.
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2025.250     0.0012     0.0012     0.0012     0.0012</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2025.500    -0.0044    -0.0044    -0.0044    -0.0044</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2025.750     0.0015     0.0015     0.0015     0.0015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2026.000         NA     0.0071    -0.0170     0.0313</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2026.000         NA    -0.0003    -0.0195     0.0188</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   1 of 45 periods have no observed value (nowcast/backcast).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -672,21 +670,21 @@ Switzerland. <em>Swiss Journal of Economics and Statistics</em>, 162, 10.
 <span class="r-in"><span><span class="co"># nowcasts precise enough to use (see "Forecast horizon and error margins")</span></span></span>
 <span class="r-in"><span><span class="va">half_width</span> <span class="op">&lt;-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">nowcast_var</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>nowcast <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">nowcast</span>, half_width <span class="op">=</span> <span class="va">half_width</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              nowcast   half_width</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q2  0.001230731 9.934515e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q3 -0.004400686 9.244769e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q4  0.001506074 9.566173e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 Q1  0.007125579 2.414146e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               nowcast   half_width</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q2  0.0012306365 8.933517e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q3 -0.0044006116 8.730815e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2025 Q4  0.0015061483 8.621732e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026 Q1 -0.0003330438 1.911762e-02</span>
 <span class="r-in"><span><span class="va">fit</span><span class="op">$</span><span class="va">nowcast</span><span class="op">[</span><span class="va">half_width</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -0.0005457356  0.0016736539  0.0070060211  0.0073791587  0.0034290857</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6]  0.0027130706  0.0023326681  0.0004949747  0.0026200785  0.0080290417</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [11]  0.0079216297  0.0100128312  0.0103584248  0.0073478574 -0.0014075693</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [16]  0.0052684401  0.0020119205  0.0065040445  0.0030229380  0.0019993844</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [21] -0.0107536794 -0.0657944093  0.0590158231  0.0091010642  0.0059678304</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [26]  0.0253669885  0.0197808408  0.0101043605  0.0023578765  0.0068062247</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [31]  0.0049972115  0.0020752864  0.0061921847 -0.0036205016  0.0045566563</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [36]  0.0036723901 -0.0011813871  0.0078460382  0.0029018713  0.0051754090</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [41]  0.0078585223  0.0012307312 -0.0044006863  0.0015060742  0.0071255790</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] -0.0005457759  0.0016735613  0.0070060273  0.0073792474  0.0034293895</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6]  0.0027133380  0.0023327265  0.0004948371  0.0026201045  0.0080288845</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11]  0.0079216267  0.0100128516  0.0103582214  0.0073478659 -0.0014078238</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16]  0.0052684702  0.0020119152  0.0065038044  0.0030231492  0.0019994601</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] -0.0107536835 -0.0657945000  0.0590157037  0.0091011026  0.0059673572</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [26]  0.0253671559  0.0197807212  0.0101045353  0.0023577189  0.0068061416</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31]  0.0049972177  0.0020753160  0.0061922612 -0.0036205028  0.0045566253</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [36]  0.0036725205 -0.0011814419  0.0078462449  0.0029018744  0.0051755171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [41]  0.0078584757  0.0012306365 -0.0044006116  0.0015061483 -0.0003330438</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

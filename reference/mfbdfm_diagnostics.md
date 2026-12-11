@@ -161,7 +161,8 @@ Other model functions:
 [`mfbdfm_draws`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_draws.md),
 [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md),
 [`mfbdfm_news()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md),
-[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md)
+[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md),
+[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
 
 ## Examples
 
@@ -446,22 +447,22 @@ d
 #>   parameters     : 34
 #>   tested         : 30  (1 constant, not drawn)
 #>   flagged        : 15  (|geweke z| > 1.96 or ESS < 100)
-#>   min ESS        : 1.4
-#>   max |geweke z| : 8.84
+#>   min ESS        : 1.2
+#>   max |geweke z| : 11.08
 #> 
 #> Flagged parameters:
 #> 
 #>   parameter                           ess   geweke z   geweke p
-#>   sigma[Arbeitsmarkt]                 1.4       8.84      0.000
-#>   rho[Arbeitsmarkt]                   1.6      -4.45      0.000
-#>   lambda[Arbeitsmarkt]                2.9      -6.64      0.000
-#>   h_mean                              4.3       4.99      0.000
-#>   lambda[traffic_PW]                  5.4       5.81      0.000
-#>   sigma[traffic_PW]                  25.5      -5.00      0.000
-#>   sigma[ch.seco.gdp.real.gdp.s       48.3       0.73      0.468
-#>   omega                              49.6      -0.26      0.792
-#>   rho[traffic_PW]                    54.1      -1.90      0.057
-#>   lambda[SWISSMI]                    58.5      -0.97      0.330
+#>   sigma[Arbeitsmarkt]                 1.2      11.08      0.000
+#>   rho[Arbeitsmarkt]                   1.8      -4.77      0.000
+#>   lambda[Arbeitsmarkt]                2.5      -9.68      0.000
+#>   lambda[traffic_PW]                  4.3       5.94      0.000
+#>   h_mean                              8.9       4.65      0.000
+#>   sigma[traffic_PW]                  12.5      -5.80      0.000
+#>   omega                              14.3       7.81      0.000
+#>   h_last                             46.0       0.33      0.745
+#>   sigma[ch.seco.gdp.real.gdp.s       47.8       0.69      0.492
+#>   rho[traffic_PW]                    54.1      -1.99      0.047
 #>   ... and 5 more
 #> 
 #> A flag is a prompt to look, not a verdict: run a longer chain and
@@ -470,19 +471,19 @@ d
 #> as.data.frame() for the full table; plot() for traces and densities
 head(as.data.frame(d))
 #>                              parameter  block      mean        sd        ess
-#> 1 lambda[ch.fso.rtt.ind.r.noga0801.sa] lambda 0.6774805 0.1662594 120.000000
-#> 2     lambda[ch.ozd.e.wa.index.re.d11] lambda 0.6164111 0.1551753 120.000000
-#> 3                      lambda[SWISSMI] lambda 1.2038376 0.4071266  58.460212
-#> 4                   lambda[traffic_PW] lambda 3.3563466 0.3457008   5.422928
-#> 5              lambda[electricity_out] lambda 0.3013594 0.2330802 120.000000
+#> 1 lambda[ch.fso.rtt.ind.r.noga0801.sa] lambda 0.6775485 0.1685291 120.000000
+#> 2     lambda[ch.ozd.e.wa.index.re.d11] lambda 0.6257866 0.1567381 120.000000
+#> 3                      lambda[SWISSMI] lambda 1.2561843 0.4089481  60.054553
+#> 4                   lambda[traffic_PW] lambda 3.4375365 0.3611933   4.348043
+#> 5              lambda[electricity_out] lambda 0.3045151 0.2349438 120.000000
 #> 6     lambda[ch.seco.gdp.real.gdp.ssa] lambda 1.0000000 0.0000000         NA
-#>     geweke_z     geweke_p    ok     note
-#> 1 -0.7435869 4.571264e-01  TRUE         
-#> 2  0.2608950 7.941735e-01  TRUE         
-#> 3 -0.9738249 3.301435e-01 FALSE         
-#> 4  5.8086484 6.297920e-09 FALSE         
-#> 5  0.6310556 5.280042e-01  TRUE         
-#> 6         NA           NA    NA constant
+#>      geweke_z     geweke_p    ok     note
+#> 1 -0.87194337 3.832393e-01  TRUE         
+#> 2 -0.09568255 9.237727e-01  TRUE         
+#> 3 -0.63710950 5.240535e-01 FALSE         
+#> 4  5.94142343 2.825577e-09 FALSE         
+#> 5  0.45123338 6.518214e-01  TRUE         
+#> 6          NA           NA    NA constant
 
 # the target's loading is fixed at 1 by the identification, so it is
 # reported as constant rather than as a convergence failure

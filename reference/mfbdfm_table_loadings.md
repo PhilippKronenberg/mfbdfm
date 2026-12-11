@@ -191,38 +191,38 @@ fit <- ind_dfm(flows = lapply(data_ch_dataset_test$flows[c(target, "SWISSMI")],
 mfbdfm_table_loadings(fit)
 #>                     series  type freq  factor      mean        sd      lower
 #> 1 ch.seco.gdp.real.gdp.ssa  flow    4 factor1 1.0000000 0.0000000  1.0000000
-#> 2                  SWISSMI  flow   48 factor1 0.1325924 0.6720110 -0.9625887
-#> 3                SWCONPRCE stock   12 factor1 0.6002307 0.7783230 -0.9389970
-#> 4                SWPROPRCE stock   12 factor1 0.7839288 0.6976146 -0.3505126
+#> 2                  SWISSMI  flow   48 factor1 0.2440928 0.6891194 -0.7218152
+#> 3                SWCONPRCE stock   12 factor1 0.5658709 0.9839535 -1.1915509
+#> 4                SWPROPRCE stock   12 factor1 0.8579283 0.8079918 -0.3692450
 #>      upper fixed weight_sum loading_std   std_lower std_upper   r_squared
-#> 1 1.000000  TRUE         12  1.00000000  1.00000000 1.0000000 0.998520033
-#> 2 1.217861 FALSE          1  0.01104937 -0.08021573 0.1014884 0.001035428
-#> 3 1.785766 FALSE          1  0.05001923 -0.07824975 0.1488138 0.013732355
-#> 4 1.790473 FALSE          1  0.06532740 -0.02920938 0.1492061 0.051330571
+#> 1 1.000000  TRUE         12  1.00000000  1.00000000 1.0000000 0.999882507
+#> 2 1.353496 FALSE          1  0.02034107 -0.06015126 0.1127913 0.002385505
+#> 3 2.021549 FALSE          1  0.04715591 -0.09929591 0.1684624 0.012255002
+#> 4 2.600497 FALSE          1  0.07149402 -0.03077042 0.2167081 0.050494884
 mfbdfm_table_loadings(fit, scale = "original")
-#>                     series  type freq  factor        mean          sd
-#> 1 ch.seco.gdp.real.gdp.ssa  flow    4 factor1 0.006982103 0.000000000
-#> 2                  SWISSMI  flow   48 factor1 0.001886912 0.009563336
-#> 3                SWCONPRCE stock   12 factor1 0.000910193 0.001180253
-#> 4                SWPROPRCE stock   12 factor1 0.002117874 0.001884686
-#>           lower       upper fixed weight_sum loading_std   std_lower std_upper
-#> 1  0.0069821027 0.006982103  TRUE         12  1.00000000  1.00000000 1.0000000
-#> 2 -0.0136985252 0.017331283 FALSE          1  0.01104937 -0.08021573 0.1014884
-#> 3 -0.0014239000 0.002707945 FALSE          1  0.05001923 -0.07824975 0.1488138
-#> 4 -0.0009469502 0.004837170 FALSE          1  0.06532740 -0.02920938 0.1492061
+#>                     series  type freq  factor         mean          sd
+#> 1 ch.seco.gdp.real.gdp.ssa  flow    4 factor1 0.0069821027 0.000000000
+#> 2                  SWISSMI  flow   48 factor1 0.0034736660 0.009806805
+#> 3                SWCONPRCE stock   12 factor1 0.0008580895 0.001492072
+#> 4                SWPROPRCE stock   12 factor1 0.0023177921 0.002182883
+#>          lower       upper fixed weight_sum loading_std   std_lower std_upper
+#> 1  0.006982103 0.006982103  TRUE         12  1.00000000  1.00000000 1.0000000
+#> 2 -0.010272095 0.019261494 FALSE          1  0.02034107 -0.06015126 0.1127913
+#> 3 -0.001806874 0.003065488 FALSE          1  0.04715591 -0.09929591 0.1684624
+#> 4 -0.000997558 0.007025542 FALSE          1  0.07149402 -0.03077042 0.2167081
 #>     r_squared
-#> 1 0.998520033
-#> 2 0.001035428
-#> 3 0.013732355
-#> 4 0.051330571
+#> 1 0.999882507
+#> 2 0.002385505
+#> 3 0.012255002
+#> 4 0.050494884
 mfbdfm_table_loadings(fit, format = "markdown")
 #> 
 #> 
 #> |series                   |type  | freq|factor  |   mean|     sd|   lower|  upper|fixed | weight_sum| loading_std| std_lower| std_upper| r_squared|
 #> |:------------------------|:-----|----:|:-------|------:|------:|-------:|------:|:-----|----------:|-----------:|---------:|---------:|---------:|
-#> |ch.seco.gdp.real.gdp.ssa |flow  |    4|factor1 | 1.0000| 0.0000|  1.0000| 1.0000|TRUE  |         12|      1.0000|    1.0000|    1.0000|    0.9985|
-#> |SWISSMI                  |flow  |   48|factor1 | 0.1326| 0.6720| -0.9626| 1.2179|FALSE |          1|      0.0110|   -0.0802|    0.1015|    0.0010|
-#> |SWCONPRCE                |stock |   12|factor1 | 0.6002| 0.7783| -0.9390| 1.7858|FALSE |          1|      0.0500|   -0.0782|    0.1488|    0.0137|
-#> |SWPROPRCE                |stock |   12|factor1 | 0.7839| 0.6976| -0.3505| 1.7905|FALSE |          1|      0.0653|   -0.0292|    0.1492|    0.0513|
+#> |ch.seco.gdp.real.gdp.ssa |flow  |    4|factor1 | 1.0000| 0.0000|  1.0000| 1.0000|TRUE  |         12|      1.0000|    1.0000|    1.0000|    0.9999|
+#> |SWISSMI                  |flow  |   48|factor1 | 0.2441| 0.6891| -0.7218| 1.3535|FALSE |          1|      0.0203|   -0.0602|    0.1128|    0.0024|
+#> |SWCONPRCE                |stock |   12|factor1 | 0.5659| 0.9840| -1.1916| 2.0215|FALSE |          1|      0.0472|   -0.0993|    0.1685|    0.0123|
+#> |SWPROPRCE                |stock |   12|factor1 | 0.8579| 0.8080| -0.3692| 2.6005|FALSE |          1|      0.0715|   -0.0308|    0.2167|    0.0505|
 # }
 ```

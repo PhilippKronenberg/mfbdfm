@@ -193,7 +193,8 @@ three largest loadings and the latest nowcast.</p>
 <code><a href="mfbdfm_diagnostics.html">mfbdfm_diagnostics()</a></code>,
 <code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code>,
 <code><a href="mfbdfm_news.html">mfbdfm_news()</a></code>,
-<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code></p></div>
+<code><a href="mfbdfm_quality.html">mfbdfm_quality()</a></code>,
+<code><a href="mfbdfm_quality_chains.html">mfbdfm_quality_chains()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -392,16 +393,16 @@ three largest loadings and the latest nowcast.</p>
 <span class="r-in"><span><span class="co"># the stored means are the means of the retained draws</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">draws</span><span class="op">$</span><span class="va">parameters</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span></span>
 <span class="r-in"><span>          <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">pars</span><span class="op">$</span><span class="va">lambda</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 8.881784e-16</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1.332268e-15</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">draws</span>, which <span class="op">=</span> <span class="st">"phi"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   parameter iteration     value    phase</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      phi1        21 0.8494050 sampling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      phi1        22 0.8166318 sampling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      phi1        23 0.8028827 sampling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      phi1        24 0.8264156 sampling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      phi1        25 0.8237053 sampling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6      phi1        26 0.8255987 sampling</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      phi1        21 0.8680105 sampling</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      phi1        22 0.8404176 sampling</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      phi1        23 0.8143101 sampling</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      phi1        24 0.8373128 sampling</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      phi1        25 0.8415614 sampling</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      phi1        26 0.8360151 sampling</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

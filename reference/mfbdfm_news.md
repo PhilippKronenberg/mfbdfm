@@ -294,7 +294,8 @@ Other model functions:
 [`mfbdfm_diagnostics()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_diagnostics.md),
 [`mfbdfm_draws`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_draws.md),
 [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md),
-[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md)
+[`mfbdfm_quality()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality.md),
+[`mfbdfm_quality_chains()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_quality_chains.md)
 
 ## Examples
 
@@ -452,21 +453,21 @@ nw
 #>   revised           : 0
 #>   by                : series
 #> 
-#>   nowcast, old vintage        -0.0025
-#>     + news                     0.0044
+#>   nowcast, old vintage        -0.0044
+#>     + news                     0.0063
 #>     + data revisions           0.0000
-#>   nowcast, new vintage         0.0020
+#>   nowcast, new vintage         0.0018
 #>     parameter revision            not computed (supply `new_fit`)
 #> 
 #> Impact on the nowcast, by series:
 #> 
-#>   traffic_PW                                    0.00468
-#>   Arbeitsmarkt                                  0.00062
-#>   SWISSMI                                      -0.00057
+#>   traffic_PW                                    0.00627
+#>   Arbeitsmarkt                                  0.00095
+#>   SWISSMI                                      -0.00067
+#>   electricity_out                               0.00043
 #>   ch.fso.rtt.ind.r.noga0801.sa                 -0.00039
-#>   electricity_out                               0.00037
-#>   SWPMIPROQ                                    -0.00019
-#>   ch.ozd.e.wa.index.re.d11                     -0.00009
+#>   SWPMIPROQ                                    -0.00024
+#>   ch.ozd.e.wa.index.re.d11                     -0.00010
 #> 
 #> The nowcasts above plug in the posterior mean parameters rather than
 #> averaging over them (the fit's own nowcast does not reach this period). See ?mfbdfm_news.
@@ -475,19 +476,19 @@ nw
 #> as.data.frame(), plot()
 head(as.data.frame(nw))
 #>   term                       series group     time        actual      forecast
-#> 1 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.583 -0.0093429518 -6.926519e-03
-#> 2 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.667  0.0192134823 -2.435828e-03
-#> 3 news ch.fso.rtt.ind.r.noga0801.sa  <NA> 2025.750  0.0009828011  7.312136e-04
-#> 4 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.750 -0.0104906855  7.182682e-06
-#> 5 news ch.fso.rtt.ind.r.noga0801.sa  <NA> 2025.833 -0.0022618882 -7.618493e-04
-#> 6 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.833 -0.0062227954 -1.308841e-03
+#> 1 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.583 -0.0093429518 -0.0070647007
+#> 2 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.667  0.0192134823 -0.0023358769
+#> 3 news ch.fso.rtt.ind.r.noga0801.sa  <NA> 2025.750  0.0009828011  0.0006099462
+#> 4 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.750 -0.0104906855 -0.0001055353
+#> 5 news ch.fso.rtt.ind.r.noga0801.sa  <NA> 2025.833 -0.0022618882 -0.0005210917
+#> 6 news     ch.ozd.e.wa.index.re.d11  <NA> 2025.833 -0.0062227954 -0.0011190358
 #>            news         gain        impact
-#> 1 -0.0024164327 -0.001697371  4.101584e-06
-#> 2  0.0216493098 -0.005581584 -1.208374e-04
-#> 3  0.0002515875 -0.005734460 -1.442718e-06
-#> 4 -0.0104978682 -0.004952667  5.199244e-05
-#> 5 -0.0015000388  0.005382546 -8.074027e-06
-#> 6 -0.0049139540  0.004813891 -2.365524e-05
+#> 1 -0.0022782511 -0.001899302  4.327088e-06
+#> 2  0.0215493592 -0.006312405 -1.360283e-04
+#> 3  0.0003728548 -0.006413828 -2.391427e-06
+#> 4 -0.0103851503 -0.005770043  5.992276e-05
+#> 5 -0.0017407964  0.005782154 -1.006555e-05
+#> 6 -0.0051037596  0.005391699 -2.751794e-05
 
 # the impacts add up to the revision, by construction
 d <- as.data.frame(nw)
