@@ -31,6 +31,11 @@
 # Time-varying mean (#181): geweke_run(trend = TRUE) gives the target a random
 # walk trend m, m[1] ~ N(0, V0) and steps of variance omega_m ~ IG(k0, l0), drawn
 # jointly with f, and adds moments of m, of omega_m and of f + m.
+#
+# Factor outliers (#182): geweke_run(outliers = TRUE) makes the factor innovation
+# sqrt(var_f * o_t) z_t, o_t ~ IG(nu/2, nu/2), nu = 5, with o = 1 in the first p
+# weeks as in draw_factor_outliers(), and adds moments of log(o) and 1/o. It does
+# not cover sv_process = "ar1", which needs stochastic volatility on.
 
 GEWEKE_T <- 32L
 
@@ -49,10 +54,11 @@ geweke_priors <- function(){
        omega = list(k0 = 3, l0 = 0.03),
        factor_var = list(c0 = 2e6, d0 = 5e5),
        kappa = list(nu = 5),
-       trend = list(k0 = 6, l0 = 0.1, V0 = 0.5))
+       trend = list(k0 = 6, l0 = 0.1, V0 = 0.5),
+       factor_outliers = list(nu = 5))
 }
 
-geweke_setup <- function(t = GEWEKE_T, fat = FALSE, trend = FALSE){
+geweke_setup <- function(t = GEWEKE_T, fat = FALSE, trend = FALSE, outliers = FALSE){
   inventory <- data.frame(key = c("wk", "mo", "gdp"), type = c("flow", "stock", "flow"),
                           freq = c(48, 12, 12), stringsAsFactors = FALSE)
   n <- 3L; s <- 2L*(4L - 1L); p <- 1L
@@ -66,7 +72,7 @@ geweke_setup <- function(t = GEWEKE_T, fat = FALSE, trend = FALSE){
        control = dfm_control("ind_dfm"),
        # weekly series every week, the monthly ones every fourth
        observed = cbind(rep(TRUE, t), seq_len(t) %% 4L == 0L, seq_len(t) %% 4L == 0L),
-       fat = fat, trend = trend)
+       fat = fat, trend = trend, outliers = outliers)
 }
 
 # The multipliers from their prior: one per week for the weekly series, one per
@@ -95,13 +101,19 @@ geweke_prior_draw <- function(g){
   phi <- pr$phi$a0
   var_f <- ig(pr$factor_var)
   tt <- g$t + g$s
+  o <- rep(1, tt)
+  if(isTRUE(g$outliers)){
+    nu <- pr$factor_outliers$nu
+    o[-seq_len(g$p)] <- 1/stats::rgamma(tt - g$p, nu/2, rate = nu/2)
+  }
   f <- numeric(tt)
-  f[1] <- stats::rnorm(1, 0, sqrt(var_f))
-  for(i in 2:tt) f[i] <- phi*f[i - 1] + stats::rnorm(1, 0, sqrt(var_f))
+  f[1] <- stats::rnorm(1, 0, sqrt(var_f*o[1]))
+  for(i in 2:tt) f[i] <- phi*f[i - 1] + stats::rnorm(1, 0, sqrt(var_f*o[i]))
   out <- list(f = matrix(f, tt, 1), lambda = lambda, phi = phi, sigma = sigma, rho = rho,
               h = matrix(0.5*log(var_f), tt, 1), omega = 0.01,
               Xmat = matrix(0, g$t, n), indicators = rep(1L, tt))
   if(isTRUE(g$fat)) out$kappa <- geweke_prior_kappa(g)
+  if(isTRUE(g$outliers)) out$fo <- o
   if(isTRUE(g$trend)){
     tr <- pr$trend
     out$omega_m <- 1/stats::rgamma(1, tr$k0, rate = tr$l0)
@@ -140,7 +152,8 @@ geweke_context <- function(X, g){
                          priors = g$priors, control = g$control,
                          stochastic_volatility = FALSE, serial_correlation = TRUE,
                          fat_tails = isTRUE(g$fat),
-                         time_varying_mean = isTRUE(g$trend))
+                         time_varying_mean = isTRUE(g$trend),
+                         factor_outliers = isTRUE(g$outliers))
 }
 
 # The moments compared. rho only through even powers for the monthly series,
@@ -165,6 +178,11 @@ geweke_moments <- function(state, g){
       c(m_mean = mean(m), m_var = mean(m^2), m_last = m[length(m)], m_last2 = m[length(m)]^2,
         omega_m = state$omega_m, fm_last = f[length(f)] + m[length(m)],
         fm_cov = mean(f*m))
+    },
+    if(isTRUE(g$outliers)){
+      o <- as.numeric(state$fo)[-seq_len(g$p)]
+      c(lo_mean = mean(log(o)), io_mean = mean(1/o), lo_last = log(o[length(o)]),
+        f_abs_max = max(abs(f)), varO = exp(2*as.numeric(state$h)[1])*mean(o))
     })
 }
 
@@ -196,13 +214,14 @@ geweke_se <- function(x, batches = 40L){
 #' @param patch Called in each worker before sampling, e.g. to swap in a known
 #'   wrong function as a negative control.
 geweke_run <- function(sweeps = 20000L, draws = 200000L, chains = 4L, burn = 500L,
-                       patch = NULL, seed = 2026L, fat = FALSE, trend = FALSE){
+                       patch = NULL, seed = 2026L, fat = FALSE, trend = FALSE,
+                       outliers = FALSE){
 
   cl <- parallel::makeCluster(chains)
   on.exit(parallel::stopCluster(cl))
   parallel::clusterSetRNGStream(cl, seed)
   wd <- getwd()
-  parallel::clusterExport(cl, c("patch", "wd", "sweeps", "draws", "burn", "fat", "trend"), envir = environment())
+  parallel::clusterExport(cl, c("patch", "wd", "sweeps", "draws", "burn", "fat", "trend", "outliers"), envir = environment())
   parallel::clusterEvalQ(cl, {
     setwd(wd)
     suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -211,7 +230,7 @@ geweke_run <- function(sweeps = 20000L, draws = 200000L, chains = 4L, burn = 500
     NULL
   })
   res <- parallel::parLapply(cl, seq_len(chains), function(i){
-    g <- geweke_setup(fat = fat, trend = trend)
+    g <- geweke_setup(fat = fat, trend = trend, outliers = outliers)
     list(succ = geweke_successive(sweeps + burn, g)[-seq_len(burn),],
          marg = geweke_marginal(draws, g))
   })
