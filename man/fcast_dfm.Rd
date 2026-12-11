@@ -64,15 +64,29 @@ factor state equation.}
 \item{serial_correlation}{Logical, model serial correlation in the
 measurement errors. If \code{FALSE}, the autocorrelations are fixed near zero.}
 
-\item{fat_tails}{Logical. Student-t measurement errors, as in \code{\link[=ind_dfm]{ind_dfm()}}.}
+\item{fat_tails}{Logical. Student-t measurement errors, as in \code{\link[=ind_dfm]{ind_dfm()}}:
+a weekly cell's error variance is \code{sigma * kappa}, \code{kappa ~ IG(nu/2, nu/2)}
+with \code{nu} from \code{priors$kappa}; a lower-frequency observation has one
+\code{kappa}, shared by the weeks of its period. Unlike in \code{\link[=ind_dfm]{ind_dfm()}} the
+target gets one too, as nothing anchors it here. The factor redraw of the
+evaluation phase, which gives \code{fit$factor}, weights each cell by the
+posterior mean of \code{1/kappa}. Experimental (#189); default \code{FALSE}.}
 
 \item{time_varying_mean}{Logical. A trend in the target's mean growth, as in
 \code{\link[=ind_dfm]{ind_dfm()}}. Not implemented for this model yet: \code{TRUE} is an error.
-Not implemented for this model yet: \code{TRUE} is an error. Default \code{FALSE}.}
+Default \code{FALSE}.}
 
-\item{factor_outliers, sv_process}{Factor outliers and a stationary
-volatility process, as in \code{\link[=ind_dfm]{ind_dfm()}}. Not implemented for this model yet:
-anything but the defaults is an error.}
+\item{factor_outliers}{Logical. Student-t factor innovations: the q factors'
+innovation is \code{exp(h_t) * sqrt(o_t) * z_t} with one multiplier
+\code{o_t ~ IG(nu/2, nu/2)} per week, shared by the factors, and \code{nu} from
+\code{priors$factor_outliers} (Antolín-Díaz, Drechsel and Petrella 2024). A
+large common shock can then be carried by the factors in that week, which
+the stochastic volatility here cannot do, as its spread is normalised away
+on every draw. Experimental (#189); default \code{FALSE}.}
+
+\item{sv_process}{A stationary volatility process, as in \code{\link[=ind_dfm]{ind_dfm()}}. Not
+implemented for this model, whose volatility path's level is normalised
+away on every draw: anything but \code{"random_walk"} is an error.}
 
 \item{ncores}{Integer or \code{NULL}. Number of cores for the rotation step,
 which is run in parallel via \pkg{doParallel} when supplied.}

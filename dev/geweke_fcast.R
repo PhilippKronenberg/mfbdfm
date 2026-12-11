@@ -32,7 +32,7 @@ geweke_fcast_load <- function(){
   invisible()
 }
 
-geweke_fcast_setup <- function(t = GEWEKE_FCAST_T){
+geweke_fcast_setup <- function(t = GEWEKE_FCAST_T, factor_outliers = FALSE, fat_tails = FALSE){
   inventory <- data.frame(key = c("wk1", "wk2", "mo1", "mo2"),
                           type = c("flow", "flow", "flow", "stock"),
                           freq = c(48, 48, 12, 12), stringsAsFactors = FALSE)
@@ -43,7 +43,10 @@ geweke_fcast_setup <- function(t = GEWEKE_FCAST_T){
        priors = list(lambda = list(b0 = 0, B0 = 1),
                      sigma = list(c0 = 8, d0 = 4),
                      rho = list(r0 = 0, R0 = 0.25),
-                     omega = list(k0 = 3, l0 = 0.03)),
+                     omega = list(k0 = 3, l0 = 0.03),
+                     factor_outliers = list(nu = 5),
+                     kappa = list(nu = 5)),
+       factor_outliers = factor_outliers, fat_tails = fat_tails,
        control = dfm_control("fcast_dfm"),
        phi = 0.6,
        observed = cbind(rep(TRUE, t), rep(TRUE, t),
@@ -65,7 +68,11 @@ geweke_fcast_prior_draw <- function(g){
   tt <- g$t + g$s
   f <- matrix(0, tt, q)
   f[1, ] <- stats::rnorm(q)
-  for(i in 2:tt) f[i, ] <- g$phi*f[i - 1, ] + stats::rnorm(q)
+  # with factor outliers (#189) the innovation in week i is sqrt(o_i) z_i; the
+  # first period has o = 1, as in draw_factor_outliers_fcast()
+  nu <- pr$factor_outliers$nu
+  o <- if(isTRUE(g$factor_outliers)) c(1, 1/stats::rgamma(tt - 1, nu/2, rate = nu/2)) else rep(1, tt)
+  for(i in 2:tt) f[i, ] <- g$phi*f[i - 1, ] + sqrt(o[i])*stats::rnorm(q)
   list(f = f,
        lambda = Matrix::Matrix(stats::rnorm(n*q, pr$lambda$b0, sqrt(pr$lambda$B0)), n, q),
        phi = geweke_fcast_phi(g),
@@ -73,7 +80,24 @@ geweke_fcast_prior_draw <- function(g){
        rho = Matrix::Diagonal(x = replicate(n, tn())),
        h = matrix(0, tt, 1), omega = 0.05,
        Xmat = matrix(0, g$t, n),
-       indicators = matrix(1L, tt, q))
+       indicators = matrix(1L, tt, q),
+       fo = if(isTRUE(g$factor_outliers)) o else NULL,
+       kappa = if(isTRUE(g$fat_tails)) geweke_fcast_kappa(g) else NULL)
+}
+
+# Fat-tail multipliers from the prior (#189): one per weekly cell, and one per
+# observation period of a monthly series, shared by its weeks
+geweke_fcast_kappa <- function(g){
+  nu <- g$priors$kappa$nu
+  ig <- function(m) 1/stats::rgamma(m, nu/2, rate = nu/2)
+  k <- matrix(ig(g$t*g$n), g$t, g$n)
+  for(ix in which(g$inventory$freq < max(g$inventory$freq))){
+    tau <- which(g$observed[, ix])
+    per <- findInterval(seq_len(g$t), tau, left.open = TRUE) + 1L
+    kp <- ig(length(tau))
+    k[, ix] <- kp[per]
+  }
+  k
 }
 
 # All of the latent data given the state, from the measurement equation. The
@@ -85,9 +109,10 @@ geweke_fcast_simulate_x <- function(state, g){
   dim(gf) <- c(n, t - 1)
   rd <- Matrix::diag(state$rho)
   sd_v <- sqrt(Matrix::diag(state$sigma))
+  k <- if(is.null(state$kappa)) matrix(1, t, n) else state$kappa
   X <- matrix(0, t, n)
-  X[1, ] <- sd_v*stats::rnorm(n)
-  for(tx in 2:t) X[tx, ] <- gf[, tx - 1] + rd*X[tx - 1, ] + sd_v*stats::rnorm(n)
+  X[1, ] <- sd_v*sqrt(k[1, ])*stats::rnorm(n)
+  for(tx in 2:t) X[tx, ] <- gf[, tx - 1] + rd*X[tx - 1, ] + sd_v*sqrt(k[tx, ])*stats::rnorm(n)
   X
 }
 
@@ -97,7 +122,9 @@ geweke_fcast_context <- function(X, g){
   mfbdfm:::sweep_context_fcast(Ymat = Y, q = g$q, n = g$n, t = g$t, p = g$p, s = g$s,
                                inventory = g$inventory, Gmat_prealloc = g$Gmat_prealloc,
                                priors = g$priors, control = g$control,
-                               stochastic_volatility = FALSE, serial_correlation = TRUE)
+                               stochastic_volatility = FALSE, serial_correlation = TRUE,
+                               factor_outliers = isTRUE(g$factor_outliers),
+                               fat_tails = isTRUE(g$fat_tails))
 }
 
 # The moments compared
@@ -112,7 +139,18 @@ geweke_fcast_moments <- function(state, g){
     rho_wk1 = r[1], rho_wk1_2 = r[1]^2, rho_mo1_2 = r[3]^2, rho_mo2_2 = r[4]^2, rho_mo1_4 = r[3]^4,
     sigmaRho_mo1 = v[3]*r[3]^2,
     f_var = mean(f^2), f_last2 = sum(f[tt, ]^2), f12 = mean(f[, 1]*f[, 2]),
-    cc_wk1 = cc[1], cc_mo1 = cc[3], cc2_wk1 = cc[1]^2, cc2_mo1 = cc[3]^2)
+    cc_wk1 = cc[1], cc_mo1 = cc[3], cc2_wk1 = cc[1]^2, cc2_mo1 = cc[3]^2,
+    if(isTRUE(g$factor_outliers)){
+      o <- state$fo
+      c(o_log = mean(log(o[-1])), o_inv = mean(1/o[-1]), o_last = log(o[tt]),
+        f_last_o = sum(f[tt, ]^2)/o[tt])
+    },
+    if(isTRUE(g$fat_tails)){
+      k <- state$kappa
+      c(k_log_wk = mean(log(k[, 1:2])), k_inv_wk = mean(1/k[, 1:2]),
+        k_log_mo = mean(log(k[g$observed[, 3], 3:4])), k_last_mo1 = log(k[g$t, 3]),
+        sigK_wk1 = Matrix::diag(state$sigma)[1]*mean(k[, 1]))
+    })
 }
 
 geweke_fcast_n <- function(g) length(geweke_fcast_moments(geweke_fcast_prior_draw(g), g))
@@ -143,13 +181,15 @@ geweke_fcast_se <- function(x, batches = 40L){
 #' @param patch Called in each worker before sampling, e.g. to swap in a known
 #'   wrong function as a negative control.
 geweke_fcast_run <- function(sweeps = 20000L, draws = 200000L, chains = 4L, burn = 500L,
-                             patch = NULL, seed = 2026L){
+                             patch = NULL, seed = 2026L, factor_outliers = FALSE,
+                             fat_tails = FALSE){
 
   cl <- parallel::makeCluster(chains)
   on.exit(parallel::stopCluster(cl))
   parallel::clusterSetRNGStream(cl, seed)
   wd <- getwd()
-  parallel::clusterExport(cl, c("patch", "wd", "sweeps", "draws", "burn"), envir = environment())
+  parallel::clusterExport(cl, c("patch", "wd", "sweeps", "draws", "burn", "factor_outliers", "fat_tails"),
+                          envir = environment())
   parallel::clusterEvalQ(cl, {
     setwd(wd)
     suppressMessages(devtools::load_all(".", quiet = TRUE))
@@ -158,7 +198,7 @@ geweke_fcast_run <- function(sweeps = 20000L, draws = 200000L, chains = 4L, burn
     NULL
   })
   res <- parallel::parLapply(cl, seq_len(chains), function(i){
-    g <- geweke_fcast_setup()
+    g <- geweke_fcast_setup(factor_outliers = factor_outliers, fat_tails = fat_tails)
     list(succ = geweke_fcast_successive(sweeps + burn, g)[-seq_len(burn), ],
          marg = geweke_fcast_marginal(draws, g))
   })

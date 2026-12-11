@@ -404,7 +404,7 @@ skip_weights <- function(rho, g){
 #'
 #' @noRd
 #' @importFrom stats rnorm
-draw_series_latent <- function(obs, gf_ix, rho, sigma, t){
+draw_series_latent <- function(obs, gf_ix, rho, sigma, t, kv = NULL){
 
   K <- Diagonal(n = t) + bandSparse(t, t, k = -1L, diagonals = list(rep(-rho, t - 1L)))
   mask <- numeric(t)
@@ -412,8 +412,15 @@ draw_series_latent <- function(obs, gf_ix, rho, sigma, t){
   yv <- numeric(t)
   yv[obs$tau] <- obs$y * 1e9
 
-  P <- forceSymmetric(crossprod(K)/sigma + Diagonal(x = mask))
-  b <- as.numeric(crossprod(K, c(0, gf_ix))/sigma) + yv
+  if(is.null(kv)){
+    P <- forceSymmetric(crossprod(K)/sigma + Diagonal(x = mask))
+    b <- as.numeric(crossprod(K, c(0, gf_ix))/sigma) + yv
+  } else {
+    # fat tails (#189): week t's innovation has variance sigma * kv[t]
+    D <- Diagonal(x = 1/(sigma * kv))
+    P <- forceSymmetric(crossprod(K, D %*% K) + Diagonal(x = mask))
+    b <- as.numeric(crossprod(K, D %*% c(0, gf_ix))) + yv
+  }
 
   as.numeric(solve(P, b) + solve(chol(P), rnorm(t)))
 

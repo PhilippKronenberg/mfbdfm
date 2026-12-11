@@ -26,7 +26,9 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
                             priors = dfm_priors("fcast_dfm"),
                             control = dfm_control("fcast_dfm"),
                             verbose = TRUE,
-                            start = NULL){
+                            start = NULL,
+                            factor_outliers = FALSE,
+                            fat_tails = FALSE){
 
   # fill in the priors whose published default is a rule in terms of t
   priors <- resolve_priors(priors, t = t, p = p)
@@ -87,6 +89,12 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
                      matrix(replicate(q*(t+s),
                                       sample(x = 1:7, size = 1, prob = rep(1/7,7))),
                             t+s, q))
+  # factor-outlier multipliers (#189): deterministic start at 1, so a fit
+  # without them consumes the random stream exactly as before
+  fo <- if(factor_outliers) init("fo", rep(1, t+s)) else NULL
+  # fat-tail multipliers of the measurement errors (#189), likewise at 1
+  kappa <- if(fat_tails) init("kappa", matrix(1, t, n)) else NULL
+  kappa_inv_sum <- NULL
 
   # initialize progress bar; NULL when quiet, since the bar writes with cat()
   # and so cannot be silenced from outside the call (#118)
@@ -98,7 +106,9 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
                              inventory = inventory, Gmat_prealloc = Gmat_prealloc,
                              priors = priors, control = control,
                              stochastic_volatility = stochastic_volatility,
-                             serial_correlation = serial_correlation)
+                             serial_correlation = serial_correlation,
+                             factor_outliers = factor_outliers,
+                             fat_tails = fat_tails)
   rho_tally <- ctx$rho_tally
 
   # restore the caller's graphics state once, however this function exits
@@ -113,10 +123,12 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
     if(!is.null(pb)) setTxtProgressBar(pb, jx/(burn_in + length_sample * thinning))
 
     st <- gibbs_sweep_fcast(list(f = f, lambda = lambda, phi = phi, sigma = sigma, rho = rho,
-                                 h = h, omega = omega, Xmat = Xmat, indicators = indicators),
+                                 h = h, omega = omega, Xmat = Xmat, indicators = indicators,
+                                 fo = fo, kappa = kappa),
                             ctx)
     f <- st$f; lambda <- st$lambda; phi <- st$phi; sigma <- st$sigma; rho <- st$rho
     h <- st$h; omega <- st$omega; Xmat <- st$Xmat; indicators <- st$indicators
+    fo <- st$fo; kappa <- st$kappa
 
     # 4. track a fixed random subset of the augmented data as a convergence check
     check_sample <- Xmat[checks]
@@ -147,8 +159,15 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
     # 5. start saving draws upon convergence
     if(jx > burn_in & jx %% thinning == 0){
 
-      theta_out[(jx - burn_in)/thinning,] <- list2theta_fcast(lambda, phi, diag(sigma), diag(rho), Xmat, h)
+      # with factor outliers the stored log-sd is that of exp(2h) * o, which
+      # is the variance run_evaluation_fcast() redraws the factors with (#189)
+      h_store <- if(is.null(fo)) h else h + 0.5*log(fo)
+      theta_out[(jx - burn_in)/thinning,] <- list2theta_fcast(lambda, phi, diag(sigma), diag(rho), Xmat, h_store)
       omega_out[(jx - burn_in)/thinning] <- omega
+      # E[1/kappa] per cell, the weight the evaluation phase needs (#189)
+      if(!is.null(kappa)){
+        kappa_inv_sum <- if(is.null(kappa_inv_sum)) 1/kappa else kappa_inv_sum + 1/kappa
+      }
 
     }
   }
@@ -169,6 +188,11 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
                                          sigma = sigma, rho = rho, h = h,
                                          omega = omega, Xmat = Xmat,
                                          indicators = indicators)
+  if(!is.null(fo)) attr(theta_out, "final_state")$fo <- fo
+  if(!is.null(kappa)){
+    attr(theta_out, "final_state")$kappa <- kappa
+    attr(theta_out, "kappa_eval") <- length_sample/kappa_inv_sum
+  }
   return(theta_out)
 
 }
@@ -178,7 +202,8 @@ run_sampling_fcast <- function(Ymat, q, n, t, p, s, length_sample, burn_in, thin
 #'
 #' @noRd
 sweep_context_fcast <- function(Ymat, q, n, t, p, s, inventory, Gmat_prealloc, priors,
-                                control, stochastic_volatility, serial_correlation){
+                                control, stochastic_volatility, serial_correlation,
+                                factor_outliers = FALSE, fat_tails = FALSE){
 
   Llist <- get_distributed_lags(inventory)
   # every series below the highest frequency, the target included: they enter
@@ -192,6 +217,19 @@ sweep_context_fcast <- function(Ymat, q, n, t, p, s, inventory, Gmat_prealloc, p
        priors = priors, control = control,
        stochastic_volatility = stochastic_volatility,
        serial_correlation = serial_correlation,
+       factor_outliers = factor_outliers,
+       fat_tails = fat_tails,
+       # for each low-frequency series, the observation period each week belongs
+       # to, as in run_sampling(): weeks up to the first observation are period
+       # 1, weeks after the last are NA (#189)
+       low_period = lapply(low_ix, function(ix){
+         tau <- which(Ymat[, ix] != 0)
+         j <- findInterval(seq_len(t), tau, left.open = TRUE) + 1L
+         j[j > length(tau)] <- NA_integer_
+         j
+       }),
+       # the series whose multipliers are drawn per week (#189)
+       kappa_weekly_ix = setdiff(seq_len(n), low_ix),
        # tally of rho stationarity-screen fallbacks, reported once after the chain
        rho_tally = new_rho_tally(inventory$key))
 
@@ -215,6 +253,11 @@ gibbs_sweep_fcast <- function(state, ctx){
   f <- state$f; lambda <- state$lambda; phi <- state$phi; sigma <- state$sigma
   rho <- state$rho; h <- state$h; omega <- state$omega; Xmat <- state$Xmat
   indicators <- state$indicators
+  # factor-outlier multipliers (#189), NULL without them
+  o <- if(isTRUE(ctx$factor_outliers)) state$fo else NULL
+  # measurement-error multipliers (#189), t x n, NULL without fat tails; every
+  # draw below then runs its Gaussian code
+  kappa <- if(isTRUE(ctx$fat_tails)) state$kappa else NULL
   Ymat <- ctx$Ymat; q <- ctx$q; n <- ctx$n; t <- ctx$t; p <- ctx$p; s <- ctx$s
   Llist <- ctx$Llist; inventory <- ctx$inventory; priors <- ctx$priors
   control <- ctx$control; Gmat_prealloc <- ctx$Gmat_prealloc
@@ -222,7 +265,8 @@ gibbs_sweep_fcast <- function(state, ctx){
   Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
 
   # 0. augment data
-  Xmat <- draw_augmented_data_fcast(Ymat, Gmat, f, rho, sigma, n, t, return_sample = TRUE)
+  Xmat <- draw_augmented_data_fcast(Ymat, Gmat, f, rho, sigma, n, t, return_sample = TRUE,
+                                    kappa = kappa)
 
   # 1. draw factors (conditional on model parameters). The factors and the
   # low-frequency series' unobserved weeks are one grouped draw (#169 for
@@ -235,9 +279,14 @@ gibbs_sweep_fcast <- function(state, ctx){
   sg <- diag(sigma)
   regs <- lapply(seq_along(ctx$low_ix), function(j){
     ix <- ctx$low_ix[j]
-    reg <- collapsed_regression(ctx$low_obs[[j]], rh[ix])
+    obs <- ctx$low_obs[[j]]
+    reg <- collapsed_regression(obs, rh[ix])
+    # fat tails: observation j's error variance is sigma * w_j * kappa_j, and
+    # its multiplier sits in every week of its period, so in the cell at its
+    # own date (#189)
+    w <- if(is.null(kappa)) reg$w else reg$w * kappa[obs$tau, ix]
     # the q loadings in f's time-major order: column (tau - 1) q + k
-    list(A = kronecker(reg$A, Matrix(lam[ix, ], 1, q)), r = reg$r, w = reg$w,
+    list(A = kronecker(reg$A, Matrix(lam[ix, ], 1, q)), r = reg$r, w = w,
          sigma = rep(sg[ix], length(reg$r)))
   })
   # stacked into one regression: the series' observations are independent given
@@ -249,34 +298,56 @@ gibbs_sweep_fcast <- function(state, ctx){
                       w = unlist(lapply(regs, `[[`, "w")),
                       sigma = unlist(lapply(regs, `[[`, "sigma"))))
   }
+  # with factor outliers the innovation variance is exp(2h) * o (#189)
   f <- draw_factors_fcast(Xmat = Xmat, Gmat = Gmat, n = n, q = q, p = p, s = s, t = t,
-                          lambda = lambda, phi = phi, sigma = sigma, h = h, rho = rho,
-                          collapsed_ix = ctx$low_ix, collapsed = regs)
-  Xmat <- draw_low_latent_fcast(Xmat, Gmat, f, rho, sigma, ctx)
+                          lambda = lambda, phi = phi, sigma = sigma,
+                          h = if(is.null(o)) h else h + 0.5*log(o), rho = rho,
+                          collapsed_ix = ctx$low_ix, collapsed = regs, kappa = kappa)
+  Xmat <- draw_low_latent_fcast(Xmat, Gmat, f, rho, sigma, ctx, kappa = kappa)
 
   # 2. draw stochastic volatility. The indicators are drawn directly before h,
   # from the current f: Del Negro & Primiceri (2015), Algorithm 2.
+  #
+  # With factor outliers (#189) o is drawn first, given f and h, and the
+  # indicators and h then see the innovations divided by sqrt(o), as in
+  # ind_dfm() (#182): a week's extreme common shock is carried by o.
+  if(!is.null(o)){
+    o <- draw_factor_outliers_fcast(f = f, phi = phi, h = h, p = p, q = q, s = s, t = t,
+                                    nu = priors$factor_outliers$nu)
+  }
   if(ctx$stochastic_volatility){
 
-    indicators <- draw_indicators_fcast(h, f, phi, n, p, q, s, t, control)
+    indicators <- draw_indicators_fcast(h, f, phi, n, p, q, s, t, control, o = o)
     h <- draw_volatility_fcast(f = f, phi = phi, n = n, q = q, p = p, s = s, t = t,
                                omega = omega, indicators = indicators, Ymat = Ymat,
-                               control = control)
+                               control = control, o = o)
 
   }
+  h_eff <- if(is.null(o)) h else h + 0.5*log(o)
 
   # 3. draw model parameters (conditional on factors and volatility)
   Zmat <- get_zmat_fcast(f = f, n = n, t = t, s = s, Llist = Llist, rho = rho)
   lambda <- draw_lambda_fcast(Xmat = Xmat, Ymat = Ymat, Zmat = Zmat, sigma = sigma,
                               rho = rho, n = n, q = q, t = t, inventory = inventory,
-                              prior = priors$lambda)
+                              prior = priors$lambda, kappa = kappa)
 
   # sigma conditions on the lambda just drawn
   Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
   sigma <- draw_sigma_fcast(Xmat = Xmat, Ymat = Ymat, Gmat = Gmat, f = f, n = n, t = t,
                             inventory = inventory, rho = rho, sigma = sigma,
-                            prior = priors$sigma, control = control)
-  phi <- draw_phi_fcast(f = f, h = h, p = p, q = q, t = t, s = s, phi_old = phi)
+                            prior = priors$sigma, control = control, kappa = kappa)
+
+  # the weekly series' multipliers, given the sigma just drawn (#189), with
+  # ind_dfm()'s draw_kappa() on the stacked factors
+  if(!is.null(kappa)){
+    Xt <- Xmat[-1, , drop = FALSE] - Xmat[-nrow(Xmat), , drop = FALSE] %*% rho
+    Xv <- t(as.matrix(Xt))
+    dim(Xv) <- c(n*(t-1), 1)
+    kappa <- draw_kappa(Xvec_tilde = Xv, Gmat = Gmat, f = matrix(t(f)), n = n, t = t,
+                        x1 = Xmat[1, ], sigma = sigma, kappa = kappa,
+                        ix = ctx$kappa_weekly_ix, nu = priors$kappa$nu)
+  }
+  phi <- draw_phi_fcast(f = f, h = h_eff, p = p, q = q, t = t, s = s, phi_old = phi)
 
   # omega (the variance of h's own innovations) exists solely to draw the
   # volatility PATH, so it is pointless when stochastic volatility is off.
@@ -287,7 +358,7 @@ gibbs_sweep_fcast <- function(state, ctx){
     rho <- draw_rho_fcast(Xmat = Xmat, f = f, n = n, t = t, s = s, sigma = sigma,
                           lambda = lambda, Llist = Llist, inventory = inventory,
                           prior = priors$rho, control = control, tally = ctx$rho_tally,
-                          skip = ctx$low_ix, rho_old = diag(rho))
+                          skip = ctx$low_ix, rho_old = diag(rho), kappa = kappa)
   }
 
   # 4. Low-frequency series: rho, sigma and lambda again, this time from the
@@ -302,23 +373,57 @@ gibbs_sweep_fcast <- function(state, ctx){
     rh <- diag(rho)
     for(j in seq_along(ctx$low_ix)){
       ix <- ctx$low_ix[j]
-      draw <- draw_low_frequency_fcast(ctx$low_obs[[j]], f = f, lambda = lam[ix, ], rho = rh[ix],
+      obs <- ctx$low_obs[[j]]
+      k_obs <- if(!is.null(kappa)) kappa[obs$tau, ix] else NULL
+      draw <- draw_low_frequency_fcast(obs, f = f, lambda = lam[ix, ], rho = rh[ix],
                                        draw_rho = ctx$serial_correlation,
                                        prior_sigma = priors$sigma, prior_rho = priors$rho,
-                                       prior_lambda = priors$lambda, control = control)
+                                       prior_lambda = priors$lambda, control = control,
+                                       kappa = k_obs, nu = priors$kappa$nu)
       lam[ix, ] <- draw$lambda
       sg[ix] <- draw$sigma
       rh[ix] <- draw$rho
+      if(!is.null(kappa)){
+        # weeks after the last observation are informed by nothing once the
+        # latent weeks are integrated out, so theirs come from the prior
+        per <- ctx$low_period[[j]]
+        kc <- draw$kappa[per]
+        miss <- is.na(per)
+        kc[miss] <- 1/rgamma(sum(miss), shape = priors$kappa$nu/2, rate = priors$kappa$nu/2)
+        kappa[, ix] <- kc
+      }
     }
     lambda <- Matrix(lam)
     sigma <- Diagonal(x = sg)
     rho <- Diagonal(x = rh)
     Gmat <- get_gmat(Gmat_prealloc, Llist, rho, lambda, s, t, n)
-    Xmat <- draw_low_latent_fcast(Xmat, Gmat, f, rho, sigma, ctx)
+    Xmat <- draw_low_latent_fcast(Xmat, Gmat, f, rho, sigma, ctx, kappa = kappa)
   }
 
-  list(f = f, lambda = lambda, phi = phi, sigma = sigma, rho = rho, h = h,
-       omega = omega, Xmat = Xmat, indicators = indicators)
+  out <- list(f = f, lambda = lambda, phi = phi, sigma = sigma, rho = rho, h = h,
+              omega = omega, Xmat = Xmat, indicators = indicators)
+  if(!is.null(o)) out$fo <- o
+  if(!is.null(kappa)) out$kappa <- kappa
+  out
+
+}
+
+
+#' Draw the factor-outlier multipliers (multi-factor)
+#'
+#' The q factors' innovation in week `t` is `exp(h_t) * sqrt(o_t) * z_t`, one
+#' `o_t ~ IG(nu/2, nu/2)` shared by the factors, so given f, phi and h,
+#' `o_t | . ~ IG((nu + q)/2, (nu + sum_k e_tk^2 exp(-2 h_t))/2)`. The first `p`
+#' periods have no residual and keep `o = 1` (#189).
+#'
+#' @noRd
+#' @importFrom stats rgamma
+draw_factor_outliers_fcast <- function(f, phi, h, p, q, s, t, nu){
+
+  err <- f[seq(1+p,t+s),,drop=FALSE] - Reduce('+', lapply(1:p, function(px){
+    f[seq(from = 1+p-px, t+s-px),,drop=FALSE] %*% as.matrix(phi[[px]])}))
+  e2 <- rowSums(err^2) * exp(-2*as.numeric(h)[seq(1+p, t+s)])
+  c(rep(1, p), 1/rgamma(length(e2), shape = (nu + q)/2, rate = (nu + e2)/2))
 
 }
 
@@ -329,7 +434,7 @@ gibbs_sweep_fcast <- function(state, ctx){
 #' [draw_augmented_data_fcast()].
 #'
 #' @noRd
-draw_low_latent_fcast <- function(Xmat, Gmat, f, rho, sigma, ctx){
+draw_low_latent_fcast <- function(Xmat, Gmat, f, rho, sigma, ctx, kappa = NULL){
 
   if(!length(ctx$low_ix)) return(Xmat)
   gf <- as.numeric(Gmat %*% matrix(t(f)))
@@ -338,7 +443,8 @@ draw_low_latent_fcast <- function(Xmat, Gmat, f, rho, sigma, ctx){
   sg <- diag(sigma)
   for(j in seq_along(ctx$low_ix)){
     ix <- ctx$low_ix[j]
-    Xmat[, ix] <- draw_series_latent(ctx$low_obs[[j]], gf[ix, ], rh[ix], sg[ix], ctx$t)
+    Xmat[, ix] <- draw_series_latent(ctx$low_obs[[j]], gf[ix, ], rh[ix], sg[ix], ctx$t,
+                                     kv = if(is.null(kappa)) NULL else kappa[, ix])
   }
   Xmat
 
@@ -357,10 +463,15 @@ draw_low_latent_fcast <- function(Xmat, Gmat, f, rho, sigma, ctx){
 #' @noRd
 #' @importFrom stats rnorm
 draw_low_frequency_fcast <- function(obs, f, lambda, rho, draw_rho, prior_sigma, prior_rho,
-                                     prior_lambda, control, grid_size = 401L){
+                                     prior_lambda, control, grid_size = 401L,
+                                     kappa = NULL, nu = NULL){
 
   m <- length(obs$y)
   q <- length(lambda)
+  # fat tails (#189), as in draw_low_frequency(): observation j's error has
+  # variance sigma * w_j * kappa_j
+  fat <- !is.null(kappa)
+  ik <- if(fat) 1/kappa else 1
   fb <- as.matrix(obs$B %*% f)                  # m x q
   fb1 <- as.numeric(as.matrix(obs$B1 %*% f))    # q
   e <- obs$y - as.numeric(fb %*% lambda)
@@ -369,7 +480,7 @@ draw_low_frequency_fcast <- function(obs, f, lambda, rho, draw_rho, prior_sigma,
   gaps <- obs$g
   first <- seq_len(m) == 1L
   rs <- collapsed_rho_sigma(e, e0, gaps, first, rho, draw_rho, prior_sigma$c0, prior_sigma$d0,
-                            prior_rho, control, grid_size = grid_size)
+                            prior_rho, control, grid_size = grid_size, ik = ik, fat = fat)
   rho <- rs$rho
   sigma <- rs$sigma
 
@@ -377,6 +488,7 @@ draw_low_frequency_fcast <- function(obs, f, lambda, rho, draw_rho, prior_sigma,
   w <- skip_weights(rho, gaps + as.integer(first))
   x <- fb - rg * rbind(fb1, fb[-m, , drop = FALSE])
   r <- obs$y - rg * c(0, obs$y[-m])
+  if(fat) w <- w * kappa
   xw <- x / w
   prec <- diag(1/prior_lambda$B0, q) + crossprod(xw, x)/sigma
   rhs <- prior_lambda$b0/prior_lambda$B0 + as.numeric(crossprod(xw, r))/sigma
@@ -384,7 +496,14 @@ draw_low_frequency_fcast <- function(obs, f, lambda, rho, draw_rho, prior_sigma,
   mu <- backsolve(R, forwardsolve(t(R), rhs))
   lambda <- mu + backsolve(R, rnorm(q))
 
-  list(lambda = as.numeric(lambda), sigma = sigma, rho = rho)
+  # kappa | lambda, rho, sigma, f, y: one per observation, conjugate
+  if(fat){
+    w0 <- w / kappa
+    u <- r - as.numeric(x %*% lambda)
+    kappa <- 1/rgamma(m, shape = (nu + 1)/2, rate = (nu + u^2/(sigma*w0))/2)
+  }
+
+  list(lambda = as.numeric(lambda), sigma = sigma, rho = rho, kappa = kappa)
 
 }
 
@@ -395,7 +514,7 @@ draw_low_frequency_fcast <- function(obs, f, lambda, rho, draw_rho, prior_sigma,
 #' @importFrom stats rnorm
 draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h, rho,
                             return_sample = TRUE, collapsed_ix = integer(),
-                            collapsed = list()){
+                            collapsed = list(), kappa = NULL){
 
   # See section 2.5 Estimation
   Xmat_tilde <- Xmat[-1,] - Xmat[-nrow(Xmat),] %*% rho
@@ -417,10 +536,15 @@ draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h,
   # Calculate conditional posterior of the factors. Series in collapsed_ix enter
   # through their own observations below instead (each regression's A carries
   # the series' q loadings already).
+  # fat tails (#189): rows 2..t, series within week, each over sigma_i * kappa_it
+  W_kappa <- function(sigma_inv){
+    if(is.null(kappa)) Diagonal(n = t-1) %x% Diagonal(x = sigma_inv)
+    else Diagonal(x = as.numeric(sigma_inv / t(kappa[-1, , drop = FALSE])))
+  }
   if(length(collapsed_ix)){
     sigma_inv <- 1/diag(sigma)
     sigma_inv[collapsed_ix] <- 0
-    W <- Diagonal(n = t-1) %x% Diagonal(x = sigma_inv)
+    W <- W_kappa(sigma_inv)
     F1 <- F0 + t(Gmat) %*% W %*% Gmat
     rhs <- t(Gmat) %*% W %*% Xvec_tilde
     for(reg in collapsed){
@@ -430,9 +554,13 @@ draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h,
     }
     F1 <- forceSymmetric(F1)
     f1 <- solve(F1, rhs)
-  } else {
+  } else if(is.null(kappa)){
     F1 <- forceSymmetric(F0 + t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Gmat)
     f1 <- solve(F1, t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Xvec_tilde)
+  } else {
+    W <- W_kappa(1/diag(sigma))
+    F1 <- forceSymmetric(F0 + t(Gmat) %*% W %*% Gmat)
+    f1 <- solve(F1, t(Gmat) %*% W %*% Xvec_tilde)
   }
 
   if(return_sample){
@@ -455,12 +583,15 @@ draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h,
 #'
 #' @noRd
 #' @importFrom stats rnorm quantile
-draw_volatility_fcast <- function(f, phi, n, q, p, s, t, omega, indicators, Ymat, control){
+draw_volatility_fcast <- function(f, phi, n, q, p, s, t, omega, indicators, Ymat, control,
+                                  o = NULL){
 
   #  See appendix A.2 Stochastic Volatility
   err <- rbind(matrix(0,p,q),
                f[seq(1+p,t+s),] - Reduce('+', lapply(1:p, function(px){
                  f[seq(from = 1+p-px, t+s-px),,drop=FALSE] %*% phi[[px]]})))
+  # net of the factor-outlier multipliers, as in draw_indicators_fcast() (#189)
+  if(!is.null(o)) err <- as.matrix(err) / sqrt(o)
 
   w <- log(matrix(t(err))^2 + control$sv_offset)
 
@@ -497,12 +628,14 @@ draw_volatility_fcast <- function(f, phi, n, q, p, s, t, omega, indicators, Ymat
 #'
 #' @noRd
 #' @importFrom stats dnorm
-draw_indicators_fcast <- function(h, f, phi, n, p, q, s, t, control){
+draw_indicators_fcast <- function(h, f, phi, n, p, q, s, t, control, o = NULL){
 
   #  See appendix A.2 Stochastic Volatility
   err <- rbind(matrix(0,p,q),
                f[seq(1+p,t+s),] - Reduce('+', lapply(1:p, function(px){
                  f[seq(from = 1+p-px, t+s-px),,drop=FALSE] %*% phi[[px]]})))
+  # net of the factor-outlier multipliers (#189)
+  if(!is.null(o)) err <- as.matrix(err) / sqrt(o)
 
   w <- log(matrix(t(err))^2 + control$sv_offset)
 
@@ -526,7 +659,8 @@ draw_indicators_fcast <- function(h, f, phi, n, p, q, s, t, control){
 #'
 #' @noRd
 #' @importFrom stats rnorm
-draw_augmented_data_fcast <- function(Ymat, Gmat, f, rho, sigma, n, t, return_sample = TRUE){
+draw_augmented_data_fcast <- function(Ymat, Gmat, f, rho, sigma, n, t, return_sample = TRUE,
+                                      kappa = NULL){
 
   Yvec <- t(Ymat)
   dim(Yvec) <- c(n*t,1)
@@ -537,13 +671,20 @@ draw_augmented_data_fcast <- function(Ymat, Gmat, f, rho, sigma, n, t, return_sa
                       kronecker(Diagonal(t-1), -rho)),
                 Matrix(0,(t)*n,n)) + Diagonal(n = n*t)
 
-  P0 <- t(Kmat) %*% solve(Diagonal(n = t) %x% sigma) %*% Kmat
+  # the innovations' precision, series within week; with fat tails each cell
+  # over sigma_i * kappa_ti (#189)
+  Sigma_inv <- if(is.null(kappa)){
+    solve(Diagonal(n = t) %x% sigma)
+  } else {
+    Diagonal(x = as.numeric(1/(Matrix::diag(sigma) * t(kappa))))
+  }
+  P0 <- t(Kmat) %*% Sigma_inv %*% Kmat
 
   V1 <- solve(Diagonal(x = 1e-9, n = t*n))
 
   # Calculate conditional posterior of the factors, see Appendix A.3
   P1 <- forceSymmetric(P0 + t(Smat) %*% (t(Smat) %*% V1 %*% Smat) %*% Smat)
-  p1 <- solve(P1, t(Kmat) %*% solve(Diagonal(n = t) %x% sigma) %*%
+  p1 <- solve(P1, t(Kmat) %*% Sigma_inv %*%
                 rbind(Matrix(0,n,1), Gmat %*% matrix(t(f))) +
                 t(Smat) %*% (t(Smat) %*% V1 %*% Smat) %*% Yvec)
 
@@ -562,7 +703,8 @@ draw_augmented_data_fcast <- function(Ymat, Gmat, f, rho, sigma, n, t, return_sa
 #'
 #' @noRd
 #' @importFrom stats rnorm
-draw_lambda_fcast <- function(Xmat, Ymat, Zmat, sigma, rho, n, q, t, inventory, prior){
+draw_lambda_fcast <- function(Xmat, Ymat, Zmat, sigma, rho, n, q, t, inventory, prior,
+                              kappa = NULL){
 
   # See appendix A.4 Conditional distributions of Remaining Parameters: Factor Loadings
   Xmat_tilde <- Xmat[-1,] - Xmat[-nrow(Xmat),] %*% rho
@@ -575,9 +717,15 @@ draw_lambda_fcast <- function(Xmat, Ymat, Zmat, sigma, rho, n, q, t, inventory, 
   b0 <- Matrix(prior$b0,n*q,1)
   B0 <- Diagonal(x = prior$B0, n = n*q)
 
-  # Conditional posterior distribution of the factor loadings lambda
-  B1 <- solve(B0) + t(Zmat) %*% (Diagonal(t-1) %x% solve(sigma)) %*% Zmat
-  b1 <- solve(B1, solve(B0) %*% b0 + t(Zmat) %*% (Diagonal(t-1) %x% solve(sigma)) %*% Xvec_tilde)
+  # Conditional posterior distribution of the factor loadings lambda; with fat
+  # tails each cell of rows 2..t is weighted by 1/(sigma_i * kappa_it) (#189)
+  W <- if(is.null(kappa)){
+    Diagonal(t-1) %x% solve(sigma)
+  } else {
+    Diagonal(x = as.numeric((1/diag(sigma)) / t(kappa[-1, , drop = FALSE])))
+  }
+  B1 <- solve(B0) + t(Zmat) %*% W %*% Zmat
+  b1 <- solve(B1, solve(B0) %*% b0 + t(Zmat) %*% W %*% Xvec_tilde)
 
   lambda <- b1 + solve(chol(forceSymmetric(B1)),rnorm(n*q))
   dim(lambda) <- c(n,q)
@@ -591,7 +739,8 @@ draw_lambda_fcast <- function(Xmat, Ymat, Zmat, sigma, rho, n, q, t, inventory, 
 #'
 #' @noRd
 #' @importFrom stats rgamma
-draw_sigma_fcast <- function(Xmat, Ymat, Gmat, f, n, t, inventory, rho, sigma, prior, control){
+draw_sigma_fcast <- function(Xmat, Ymat, Gmat, f, n, t, inventory, rho, sigma, prior, control,
+                             kappa = NULL){
   # See appendix A.4: Measurement Error Covariance Matrix
 
   Xmat_tilde <- Xmat[-1,] - Xmat[-nrow(Xmat),] %*% rho
@@ -615,7 +764,12 @@ draw_sigma_fcast <- function(Xmat, Ymat, Gmat, f, n, t, inventory, rho, sigma, p
     # t observations: the t-1 quasi-differenced rows and the first row, which
     # has mean zero, as in draw_sigma()
     c1 <- c0 + t
-    d1 <- d0 + t(U[,ix]) %*% U[,ix] + Xmat[1,ix]^2
+    d1 <- if(is.null(kappa)){
+      d0 + t(U[,ix]) %*% U[,ix] + Xmat[1,ix]^2
+    } else {
+      # each squared error over its multiplier (#189)
+      d0 + sum(U[,ix]^2 / kappa[-1, ix]) + Xmat[1,ix]^2 / kappa[1, ix]
+    }
 
     # sample from inverse gamma distribution
     1/rgamma(n = 1,
@@ -632,7 +786,7 @@ draw_sigma_fcast <- function(Xmat, Ymat, Gmat, f, n, t, inventory, rho, sigma, p
 #' @noRd
 #' @importFrom stats rnorm
 draw_rho_fcast <- function(Xmat, f, n, t, s, sigma, lambda, Llist, inventory, prior, control,
-                           tally = NULL, skip = integer(), rho_old = NULL){
+                           tally = NULL, skip = integer(), rho_old = NULL, kappa = NULL){
 
   # See appendix A.4: Autocorrelation of Measurement Errors
   Xfit <- Reduce("+", lapply(0:s, function(sx){
@@ -652,9 +806,15 @@ draw_rho_fcast <- function(Xmat, f, n, t, s, sigma, lambda, Llist, inventory, pr
     r0 <- prior$r0
     R0 <- prior$R0
 
-    # posterior
-    R1 <- solve(solve(R0) + solve(sigma[nx,nx]) * t(E[-nrow(E),nx]) %*% E[-nrow(E),nx])
-    r1 <- R1 %*% (solve(R0) %*% r0 + solve(sigma[nx,nx]) %*% t(E[-nrow(E),nx]) %*% E[-1,nx])
+    # posterior; with fat tails the innovation at week t is over sigma * kappa_t (#189)
+    if(is.null(kappa)){
+      R1 <- solve(solve(R0) + solve(sigma[nx,nx]) * t(E[-nrow(E),nx]) %*% E[-nrow(E),nx])
+      r1 <- R1 %*% (solve(R0) %*% r0 + solve(sigma[nx,nx]) %*% t(E[-nrow(E),nx]) %*% E[-1,nx])
+    } else {
+      ik <- 1/kappa[-1, nx]
+      R1 <- 1/(1/R0 + sum(ik * E[-nrow(E),nx]^2)/sigma[nx,nx])
+      r1 <- R1 * (r0/R0 + sum(ik * E[-nrow(E),nx] * E[-1,nx])/sigma[nx,nx])
+    }
 
     # Initialize stationarity check
     check <- FALSE

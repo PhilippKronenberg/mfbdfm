@@ -662,12 +662,13 @@ test_that("without fat tails the fit carries no kappa (#180)", {
   expect_null(fit$priors$kappa)
 })
 
-test_that("fat_tails is validated, and fcast_dfm() says it does not have it yet (#180)", {
+test_that("fat_tails is validated in both models (#180, #189)", {
   expect_error(ind_dfm(mfbdfm_example_data, fat_tails = NA), "`fat_tails` must be TRUE or FALSE")
   expect_error(ind_dfm(mfbdfm_example_data, fat_tails = TRUE,
                        priors = dfm_priors("ind_dfm", kappa = list(nu = -1))),
                "single positive finite number")
-  expect_error(fcast_dfm(mfbdfm_example_data, fat_tails = TRUE), "ind_dfm() only so far", fixed = TRUE)
+  # fcast_dfm() has fat tails since #189; a non-logical value is still an error
+  expect_error(fcast_dfm(mfbdfm_example_data, fat_tails = NA), "`fat_tails` must be TRUE or FALSE")
 })
 
 
@@ -810,7 +811,6 @@ test_that("factor outliers and an AR(1) volatility are validated (#182)", {
   expect_error(ind_dfm(mfbdfm_example_data, sv_process = "ar1",
                        priors = dfm_priors("ind_dfm", sv_ar1 = list(phi0 = 1))),
                "inside (-1, 1)", fixed = TRUE)
-  expect_error(fcast_dfm(mfbdfm_example_data, factor_outliers = TRUE), "ind_dfm() only so far", fixed = TRUE)
   expect_error(fcast_dfm(mfbdfm_example_data, sv_process = "ar1"), "ind_dfm() only so far", fixed = TRUE)
 })
 

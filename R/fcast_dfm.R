@@ -118,13 +118,26 @@
 #'   factor state equation.
 #' @param serial_correlation Logical, model serial correlation in the
 #'   measurement errors. If `FALSE`, the autocorrelations are fixed near zero.
-#' @param fat_tails Logical. Student-t measurement errors, as in [ind_dfm()].
+#' @param fat_tails Logical. Student-t measurement errors, as in [ind_dfm()]:
+#'   a weekly cell's error variance is `sigma * kappa`, `kappa ~ IG(nu/2, nu/2)`
+#'   with `nu` from `priors$kappa`; a lower-frequency observation has one
+#'   `kappa`, shared by the weeks of its period. Unlike in [ind_dfm()] the
+#'   target gets one too, as nothing anchors it here. The factor redraw of the
+#'   evaluation phase, which gives `fit$factor`, weights each cell by the
+#'   posterior mean of `1/kappa`. Experimental (#189); default `FALSE`.
 #' @param time_varying_mean Logical. A trend in the target's mean growth, as in
 #'   [ind_dfm()]. Not implemented for this model yet: `TRUE` is an error.
-#'   Not implemented for this model yet: `TRUE` is an error. Default `FALSE`.
-#' @param factor_outliers,sv_process Factor outliers and a stationary
-#'   volatility process, as in [ind_dfm()]. Not implemented for this model yet:
-#'   anything but the defaults is an error.
+#'   Default `FALSE`.
+#' @param factor_outliers Logical. Student-t factor innovations: the q factors'
+#'   innovation is `exp(h_t) * sqrt(o_t) * z_t` with one multiplier
+#'   `o_t ~ IG(nu/2, nu/2)` per week, shared by the factors, and `nu` from
+#'   `priors$factor_outliers` (Antolín-Díaz, Drechsel and Petrella 2024). A
+#'   large common shock can then be carried by the factors in that week, which
+#'   the stochastic volatility here cannot do, as its spread is normalised away
+#'   on every draw. Experimental (#189); default `FALSE`.
+#' @param sv_process A stationary volatility process, as in [ind_dfm()]. Not
+#'   implemented for this model, whose volatility path's level is normalised
+#'   away on every draw: anything but `"random_walk"` is an error.
 #' @param ncores Integer or `NULL`. Number of cores for the rotation step,
 #'   which is run in parallel via \pkg{doParallel} when supplied.
 #' @param priors Prior specification from [dfm_priors()]. The default
@@ -273,17 +286,15 @@ fcast_dfm <- function(flows = NULL,
                       priors = dfm_priors("fcast_dfm"),
                       control = NULL){
 
-  if(!identical(fat_tails, FALSE)){
-    stop("`fat_tails = TRUE` is implemented for ind_dfm() only so far (#180); ",
-         "fcast_dfm() has Gaussian measurement errors.", call. = FALSE)
+  if(!is.logical(fat_tails) || length(fat_tails) != 1L || is.na(fat_tails)){
+    stop("`fat_tails` must be TRUE or FALSE.", call. = FALSE)
+  }
+  if(!is.logical(factor_outliers) || length(factor_outliers) != 1L || is.na(factor_outliers)){
+    stop("`factor_outliers` must be TRUE or FALSE.", call. = FALSE)
   }
   if(!identical(time_varying_mean, FALSE)){
     stop("`time_varying_mean = TRUE` is implemented for ind_dfm() only so far ",
          "(#181); fcast_dfm() has a constant mean.", call. = FALSE)
-  }
-  if(!identical(factor_outliers, FALSE)){
-    stop("`factor_outliers = TRUE` is implemented for ind_dfm() only so far ",
-         "(#182); fcast_dfm() has Gaussian factor innovations.", call. = FALSE)
   }
   if(!identical(sv_process, "random_walk")){
     stop("`sv_process = \"ar1\"` is implemented for ind_dfm() only so far ",
@@ -387,7 +398,10 @@ fcast_dfm <- function(flows = NULL,
                                priors = priors,
                                control = control,
                                verbose = verbose,
-                               start = start$state)
+                               start = start$state,
+                               factor_outliers = factor_outliers,
+                               fat_tails = fat_tails)
+  kappa_eval <- attr(theta_out, "kappa_eval")
 
   # read the stream position the sampler left behind BEFORE the evaluation
   # phase below, which redraws the factors from every retained draw and so
@@ -434,7 +448,8 @@ fcast_dfm <- function(flows = NULL,
                         control = control,
                         length_sample = length_sample,
                         burn_in = burn_in,
-                        thinning = thinning)
+                        thinning = thinning,
+                        kappa = kappa_eval)
 
   # the prior and control specification the fit ran under (#119, BS5.2). The
   # priors come back resolved - the data-dependent entries filled in with the
