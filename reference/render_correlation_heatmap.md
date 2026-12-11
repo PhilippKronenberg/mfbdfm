@@ -73,7 +73,7 @@ render_correlation_heatmap(
                    "SNB-BCI", "KOF-BARO"),
   output_file = "correlation_heatmap.pdf", figures_dir = dir)
 grDevices::dev.off()
-#> agg_record_1d48b838035 
-#>                      2 
+#> agg_record_1d5e682677ae 
+#>                       2 
 unlink(dir, recursive = TRUE)
 ```

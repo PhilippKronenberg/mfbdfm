@@ -84,6 +84,8 @@ two data vintages.
   [`as.data.frame(`*`<mfbdfm_news>`*`)`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md)
   [`plot(`*`<mfbdfm_news>`*`)`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_news.md)
   : News decomposition of a nowcast revision between two data vintages
+- [`mfbdfm_plot_weighted()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_plot_weighted.md)
+  : Plot every series multiplied by its factor loading
 
 ## Posterior draws & convergence diagnostics
 
