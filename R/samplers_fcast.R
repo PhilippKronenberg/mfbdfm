@@ -544,9 +544,18 @@ draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h,
   if(length(collapsed_ix)){
     sigma_inv <- 1/diag(sigma)
     sigma_inv[collapsed_ix] <- 0
-    W <- W_kappa(sigma_inv)
-    F1 <- F0 + t(Gmat) %*% W %*% Gmat
-    rhs <- t(Gmat) %*% W %*% Xvec_tilde
+    # The collapsed series' rows carry weight exactly zero, so they are dropped
+    # before the products rather than multiplied by zero (#200). They are the
+    # wide rows of Gmat, a distributed lag over a month or a quarter for each of
+    # the q factors, so on the WAI panel they hold most of its non-zeros, and
+    # multiplying them was a large share of a draw. The rows kept are summed in
+    # the same order as before, so the result is unchanged.
+    w <- if(is.null(kappa)) rep(sigma_inv, t-1) else as.numeric(sigma_inv / t(kappa[-1, , drop = FALSE]))
+    keep <- which(w != 0)
+    Gk <- Gmat[keep, , drop = FALSE]
+    GtW <- t(Gk) %*% Diagonal(x = w[keep])
+    F1 <- F0 + GtW %*% Gk
+    rhs <- GtW %*% Xvec_tilde[keep, , drop = FALSE]
     for(reg in collapsed){
       A_w <- t(reg$A) %*% Diagonal(x = 1/(reg$sigma * reg$w))
       F1 <- F1 + A_w %*% reg$A
@@ -554,13 +563,13 @@ draw_factors_fcast <- function(Xmat, Gmat, n, q, p, s, t, lambda, phi, sigma, h,
     }
     F1 <- forceSymmetric(F1)
     f1 <- solve(F1, rhs)
-  } else if(is.null(kappa)){
-    F1 <- forceSymmetric(F0 + t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Gmat)
-    f1 <- solve(F1, t(Gmat) %*% (Diagonal(n = t-1) %x% solve(sigma)) %*% Xvec_tilde)
   } else {
-    W <- W_kappa(1/diag(sigma))
-    F1 <- forceSymmetric(F0 + t(Gmat) %*% W %*% Gmat)
-    f1 <- solve(F1, t(Gmat) %*% W %*% Xvec_tilde)
+    # t(Gmat) %*% W once, for both products (#200); this branch runs once per
+    # kept draw in run_evaluation_fcast()
+    W <- if(is.null(kappa)) Diagonal(n = t-1) %x% solve(sigma) else W_kappa(1/diag(sigma))
+    GtW <- t(Gmat) %*% W
+    F1 <- forceSymmetric(F0 + GtW %*% Gmat)
+    f1 <- solve(F1, GtW %*% Xvec_tilde)
   }
 
   if(return_sample){
@@ -957,24 +966,42 @@ draw_omega_fcast <- function(h, t, p, s, omega_old, prior, control){
 #' Regressor matrix for the multi-factor loading draw
 #'
 #' The single-factor [get_zmat()] is specialized to `q = 1` (see #43); this
-#' is the general form.
+#' is the general form, built the same way (#200): every `aux` term is
+#' diagonal, so block `(i, k)` of the `((t-1)*n) x (n*q)` result is diagonal,
+#' and the block diagonals are accumulated in a dense `(t-1) x n` matrix per
+#' factor instead of summing `s + 2` Kronecker products of the full size. The
+#' sum runs in the same `sx` order with the same multiply-then-add per element
+#' as the old `Reduce("+", lapply(..., f %x% aux))`, which keeps the result
+#' bit-identical.
 #'
 #' @noRd
 get_zmat_fcast <- function(f, n, t, s, Llist, rho){
 
-  Reduce("+", lapply(0:(s+1), function(sx){
+  q <- ncol(f)
+  rd <- diag(rho)
+  tm1 <- t - 1
 
-    if(sx == 0){
-      aux <- Llist[[as.character(0)]]
-    } else if(sx == s+1){
-      aux <- -rho %*% Llist[[as.character(s)]]
-    } else {
-      # see get_zmat() on the order of these two indices (#166)
-      aux <- Llist[[as.character(sx)]] - rho %*% Llist[[as.character(sx-1)]]
+  # the coefficient on each lag, as in get_zmat() (#166 on the index order)
+  a <- lapply(0:(s+1), function(sx){
+    if(sx == 0) diag(Llist[[as.character(0)]])
+    else if(sx == s+1) -rd * diag(Llist[[as.character(s)]])
+    else diag(Llist[[as.character(sx)]]) - rd * diag(Llist[[as.character(sx-1)]])
+  })
+
+  x <- unlist(lapply(seq_len(q), function(k){
+    cmat <- NULL
+    for(sx in 0:(s+1)){
+      term <- outer(f[seq(from = 2+s-sx, to = t+s-sx), k], a[[sx + 1]])
+      cmat <- if(is.null(cmat)) term else cmat + term
     }
-
-    f[seq(from = 2+s-sx, to = t+s-sx),] %x% aux
-
+    as.vector(cmat)
   }))
+
+  # column (k-1) n + j holds the (j, j) entry of every block of factor k
+  ii <- rep(seq.int(1L, by = n, length.out = tm1), times = n) + rep(seq.int(0L, n - 1L), each = tm1)
+  sparseMatrix(i = rep(ii, q),
+               j = rep(seq_len(n*q), each = tm1),
+               x = x,
+               dims = c(tm1 * n, n * q))
 
 }

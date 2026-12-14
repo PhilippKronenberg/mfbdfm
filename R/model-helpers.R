@@ -317,7 +317,13 @@ get_gmat <- function(Gmat_prealloc, Llist, rho, lambda, s, t, n){
 
 
   Gmat_prealloc@x <- rep(as.vector(t(aux)),t-1)
-  t(Gmat_prealloc)
+  # The preallocated band gives every series all s + 2 lag blocks, but a weekly
+  # series fills only two of them (and a monthly one about eight of the 24 at
+  # the WAI's s), so most stored entries are zeros. drop0() removes them before
+  # every product that uses Gmat has to walk past them: on the WAI panel at
+  # q = 4 that was most of a fcast_dfm() draw (#200). A stored zero adds
+  # nothing to any sum, so the results do not change.
+  t(drop0(Gmat_prealloc))
 
 
 }
