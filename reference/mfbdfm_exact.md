@@ -350,8 +350,8 @@ fit <- ind_dfm(mfbdfm_example_data, length_sample = 100, burn_in = 20)
 ex <- mfbdfm_exact(fit, n_draws = 5, paths = 4)
 ex
 #> Exact estimate over 5 parameter draws, 4 factor paths each
-#>   latest nowcast : 0.00123 (sd 0.00654, Monte Carlo error 0.00048)
-#>   latest factor  : 10.030 (sd 13.404)
+#>   latest nowcast : 0.00123 (sd 0.00680, Monte Carlo error 0.00048)
+#>   latest factor  : 9.880 (sd 12.070)
 utils::tail(ex$nowcast, 2)
 #>             Qtr1 Qtr2 Qtr3        Qtr4
 #> 2025                       0.001506251

@@ -307,7 +307,9 @@ against the correct 2.00, z = -429.
 chains of 20,000 sweeps they gave max \|z\| 1.52 (29 moments) and 2.43 /
 1.65 (30 moments, seeds 2026 and 7). A run of a few hundred sweeps gives
 \|z\| up to 13 even for the default sampler, as the unidentified
-loadings wander, so only the full length says anything.
+loadings wander, so only the full length says anything. After \#200’s
+speed-up (2026-12-14, 4 chains of 20,000 sweeps, seed 2026): max \|z\|
+2.60 over 25 moments (`rho_mo2_2`), about 20% likely by chance.
 
 ## Pre-commit verification
 
