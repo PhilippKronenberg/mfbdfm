@@ -352,6 +352,16 @@
 
 ## Other changes
 
+* **`fcast_dfm()` is about twice as fast** (#200). `get_gmat()` drops the
+  explicit zeros its banded construction stored, which were most of the
+  matrix for weekly series; the factor draw multiplies by the observation
+  weights without forming the `(t-1)n x (t-1)n` weight matrix; and
+  `get_zmat_fcast()` builds the loading regressor directly, as `get_zmat()`
+  has since #44. On a 37-series real-time cut of the production panel the CPU time per draw fell
+  from about 6.6 s to 3.2 s. Results are unchanged up to rounding (relative
+  differences around 4e-10, from a different sparse Cholesky ordering);
+  `dev/geweke_fcast.R` gives max |z| 2.60 over 25 moments on the new code.
+
 * **The `ind_dfm()` nowcast is dated correctly when a series starts before the
   target** (#186). `get_nowcast()` read the target's periods over the whole
   panel, which starts with its earliest series, but dated them from the
