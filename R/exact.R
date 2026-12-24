@@ -36,7 +36,9 @@
 #' @param fit A fitted [ind_dfm()] model carrying its draws, the default. A fit
 #'   made before this function existed holds no volatility paths and is refused.
 #' @param n_draws Whole number, how many parameter draws to use, evenly spaced
-#'   along the chain. At most the 200 stored.
+#'   along the chain. At most the number with stored volatility paths, 200 by
+#'   default (see [dfm_control()]'s `keep_paths`). A larger value is capped
+#'   at that, with a warning.
 #' @param paths Even whole number, simulated factor paths per parameter draw.
 #' @param seed Optional whole number, for reproducible simulated paths. The caller's
 #'   random stream is restored afterwards.
@@ -91,6 +93,13 @@ mfbdfm_exact <- function(fit, n_draws = 100, paths = 20, seed = NULL){
   }
 
   n_stored <- length(d$h_rows)
+  # Asking for more than is stored used to be silently capped, and a check that
+  # paired the result with that many chain draws went wrong unnoticed (#202).
+  if(n_draws > n_stored){
+    warning("`n_draws` = ", n_draws, " but `fit` stores volatility paths for ",
+            n_stored, " draws only, so ", n_stored, " are used. Refit with a ",
+            "larger dfm_control(keep_paths = ) to use more.", call. = FALSE)
+  }
   picks <- unique(round(seq(1, n_stored, length.out = min(n_draws, n_stored))))
   rows <- d$h_rows[picks] + d$info$n_burn_in
   pars <- d$parameters[rows, , drop = FALSE]

@@ -179,6 +179,14 @@ posterior of any functional of the factor path.}
 \item{\code{keep_burn_in}}{Default \code{FALSE}, \strong{\code{\link[=ind_dfm]{ind_dfm()}} only}. Retains the
 burn-in \emph{parameter} draws as well, so a trace plot can show the chain
 settling rather than starting at the first kept draw.}
+\item{\code{keep_paths}}{Default \code{200}, \strong{\code{\link[=ind_dfm]{ind_dfm()}} only}. How many whole
+volatility paths to store, evenly spaced along the retained draws, for
+\code{\link[=mfbdfm_exact]{mfbdfm_exact()}}. That function can use at most this many parameter
+draws. A path is \code{t+s} doubles, about 15 KB on a 36-year weekly panel, so
+200 cost about 3 MB. Keeping all 20,000 draws of a long chain would cost
+about 300 MB, and at 1 to 2 seconds per draw \code{\link[=mfbdfm_exact]{mfbdfm_exact()}} would take
+hours. Parameter draws thinned this far apart are close to independent,
+so a few hundred carry nearly all the information.}
 }
 
 \code{keep_burn_in} is absent from \code{\link[=fcast_dfm]{fcast_dfm()}} deliberately, rather than

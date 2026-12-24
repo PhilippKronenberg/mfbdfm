@@ -199,7 +199,8 @@ build_draws_ind <- function(par_save, flist, inventory, target, s, t,
   # A thinned set of whole volatility paths, which is what mfbdfm_exact() needs on
   # top of the parameter columns (#171). The columns above keep only summaries of h.
   n_kept <- length(par_save$h)
-  out$h_rows <- unique(round(seq(1, n_kept, length.out = min(200L, n_kept))))
+  n_paths <- if(is.null(control$keep_paths)) 200L else as.integer(control$keep_paths)
+  out$h_rows <- unique(round(seq(1, n_kept, length.out = min(n_paths, n_kept))))
   out$h_paths <- t(vapply(par_save$h[out$h_rows], as.numeric, numeric(t + s)))
   # the factor-outlier multipliers of the same draws (#182)
   if(!is.null(par_save$fo)){

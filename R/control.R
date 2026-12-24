@@ -157,6 +157,14 @@
 #'   \item{`keep_burn_in`}{Default `FALSE`, **[ind_dfm()] only**. Retains the
 #'     burn-in *parameter* draws as well, so a trace plot can show the chain
 #'     settling rather than starting at the first kept draw.}
+#'   \item{`keep_paths`}{Default `200`, **[ind_dfm()] only**. How many whole
+#'     volatility paths to store, evenly spaced along the retained draws, for
+#'     [mfbdfm_exact()]. That function can use at most this many parameter
+#'     draws. A path is `t+s` doubles, about 15 KB on a 36-year weekly panel, so
+#'     200 cost about 3 MB. Keeping all 20,000 draws of a long chain would cost
+#'     about 300 MB, and at 1 to 2 seconds per draw [mfbdfm_exact()] would take
+#'     hours. Parameter draws thinned this far apart are close to independent,
+#'     so a few hundred carry nearly all the information.}
 #' }
 #'
 #' `keep_burn_in` is absent from [fcast_dfm()] deliberately, rather than
@@ -374,7 +382,9 @@ control_defaults <- function(model){
            # log-sd bound; Inf switches the rejection off (#182)
            h_max = -2.15,
            # ind_dfm only; see ?dfm_control for why fcast_dfm cannot have it
-           keep_burn_in = FALSE))
+           keep_burn_in = FALSE,
+           # whole volatility paths kept for mfbdfm_exact() (#171, #202)
+           keep_paths = 200))
   } else {
     c(shared,
       list(omega_max = 1,         # draw_omega_fcast cap
@@ -443,6 +453,7 @@ validate_control <- function(ctrl){
   pos_num("omega_max")
   pos_num("rotation_tol")
   pos_num("rotation_init_tol")
+  count("keep_paths")
   count("rho_max_tries")
   count("rotation_max_iter")
   count("rotation_init_max_iter")

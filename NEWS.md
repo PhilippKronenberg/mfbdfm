@@ -168,6 +168,14 @@
 
 ## New features
 
+* **`dfm_control("ind_dfm", keep_paths = )`** sets how many whole volatility
+  paths a fit stores for `mfbdfm_exact()`, previously fixed at 200 (#202). The
+  default stays 200: a path is about 15 KB on the weekly panel, and
+  `mfbdfm_exact()` takes 1 to 2 seconds per draw. **`mfbdfm_exact()` now warns
+  when `n_draws` exceeds the number stored**, instead of silently using fewer.
+  A check that paired its result with that many chain draws went wrong
+  unnoticed. Results are unchanged.
+
 * **`mfbdfm_plot_weighted()`**: small multiples of every standardised series
   times its factor loading, ordered by the loading, with the factor behind
   each panel, for both models; `file =` saves it as a PDF. For inspecting a
