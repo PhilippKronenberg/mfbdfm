@@ -220,6 +220,21 @@ on or off.
   can show the chain settling rather than starting at the first kept
   draw.
 
+- `keep_paths`:
+
+  Default `200`,
+  **[`ind_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/ind_dfm.md)
+  only**. How many whole volatility paths to store, evenly spaced along
+  the retained draws, for
+  [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md).
+  That function can use at most this many parameter draws. A path is
+  `t+s` doubles, about 15 KB on a 36-year weekly panel, so 200 cost
+  about 3 MB. Keeping all 20,000 draws of a long chain would cost about
+  300 MB, and at 1 to 2 seconds per draw
+  [`mfbdfm_exact()`](https://philippkronenberg.github.io/mfbdfm/reference/mfbdfm_exact.md)
+  would take hours. Parameter draws thinned this far apart are close to
+  independent, so a few hundred carry nearly all the information.
+
 `keep_burn_in` is absent from
 [`fcast_dfm()`](https://philippkronenberg.github.io/mfbdfm/reference/fcast_dfm.md)
 deliberately, rather than accepted and ignored. That model identifies
@@ -420,6 +435,7 @@ dfm_control("ind_dfm", rho_max_tries = 20)
 #>   phi_sum_max              0.9       
 #>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
+#>   keep_paths               200       
 
 # silence the messages and the progress bar
 dfm_control("ind_dfm", verbose = FALSE)
@@ -439,6 +455,7 @@ dfm_control("ind_dfm", verbose = FALSE)
 #>   phi_sum_max              0.9       
 #>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
+#>   keep_paths               200       
 
 # keep the factor-path draws too, and the burn-in, for trace plots
 dfm_control("ind_dfm", keep_factor_draws = TRUE, keep_burn_in = TRUE)
@@ -458,6 +475,7 @@ dfm_control("ind_dfm", keep_factor_draws = TRUE, keep_burn_in = TRUE)
 #>   phi_sum_max              0.9       
 #>   h_max                    -2.15     
 #>   keep_burn_in             TRUE        (default FALSE)
+#>   keep_paths               200       
 
 # a reproducible fit, and one started from an explicit factor path
 dfm_control("ind_dfm", seed = 2026)
@@ -477,6 +495,7 @@ dfm_control("ind_dfm", seed = 2026)
 #>   phi_sum_max              0.9       
 #>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
+#>   keep_paths               200       
 dfm_control("ind_dfm", starting_values = list(phi = 0.5))
 #> Control settings for ind_dfm()
 #> 
@@ -494,4 +513,5 @@ dfm_control("ind_dfm", starting_values = list(phi = 0.5))
 #>   phi_sum_max              0.9       
 #>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
+#>   keep_paths               200       
 ```

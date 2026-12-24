@@ -227,6 +227,16 @@ posterior of any functional of the factor path.</p></dd>
 burn-in <em>parameter</em> draws as well, so a trace plot can show the chain
 settling rather than starting at the first kept draw.</p></dd>
 
+<dt><code>keep_paths</code></dt>
+<dd><p>Default <code>200</code>, <strong><code><a href="ind_dfm.html">ind_dfm()</a></code> only</strong>. How many whole
+volatility paths to store, evenly spaced along the retained draws, for
+<code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code>. That function can use at most this many parameter
+draws. A path is <code>t+s</code> doubles, about 15 KB on a 36-year weekly panel, so
+200 cost about 3 MB. Keeping all 20,000 draws of a long chain would cost
+about 300 MB, and at 1 to 2 seconds per draw <code><a href="mfbdfm_exact.html">mfbdfm_exact()</a></code> would take
+hours. Parameter draws thinned this far apart are close to independent,
+so a few hundred carry nearly all the information.</p></dd>
+
 
 </dl><p><code>keep_burn_in</code> is absent from <code><a href="fcast_dfm.html">fcast_dfm()</a></code> deliberately, rather than
 accepted and ignored. That model identifies post hoc: a draw is comparable
@@ -403,6 +413,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   h_max                    -2.15     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   keep_paths               200       </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># silence the messages and the progress bar</span></span></span>
 <span class="r-in"><span><span class="fu">dfm_control</span><span class="op">(</span><span class="st">"ind_dfm"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
@@ -422,6 +433,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   h_max                    -2.15     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   keep_paths               200       </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># keep the factor-path draws too, and the burn-in, for trace plots</span></span></span>
 <span class="r-in"><span><span class="fu">dfm_control</span><span class="op">(</span><span class="st">"ind_dfm"</span>, keep_factor_draws <span class="op">=</span> <span class="cn">TRUE</span>, keep_burn_in <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -441,6 +453,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   h_max                    -2.15     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             TRUE        (default FALSE)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   keep_paths               200       </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># a reproducible fit, and one started from an explicit factor path</span></span></span>
 <span class="r-in"><span><span class="fu">dfm_control</span><span class="op">(</span><span class="st">"ind_dfm"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></span>
@@ -460,6 +473,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   h_max                    -2.15     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   keep_paths               200       </span>
 <span class="r-in"><span><span class="fu">dfm_control</span><span class="op">(</span><span class="st">"ind_dfm"</span>, starting_values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>phi <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Control settings for ind_dfm()</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -477,6 +491,7 @@ Tracking economic activity with alternative high-frequency data.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   phi_sum_max              0.9       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   h_max                    -2.15     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   keep_burn_in             FALSE     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   keep_paths               200       </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

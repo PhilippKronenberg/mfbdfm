@@ -449,6 +449,7 @@ fit
 #>   phi_sum_max              0.9       
 #>   h_max                    -2.15     
 #>   keep_burn_in             FALSE     
+#>   keep_paths               200       
 #> 
 #>   (the specification above is stored with the fit, as $priors and $control)
 #> 

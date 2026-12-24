@@ -27,7 +27,10 @@ print(x, ...)
 - n_draws:
 
   Whole number, how many parameter draws to use, evenly spaced along the
-  chain. At most the 200 stored.
+  chain. At most the number with stored volatility paths, 200 by default
+  (see
+  [`dfm_control()`](https://philippkronenberg.github.io/mfbdfm/reference/dfm_control.md)'s
+  `keep_paths`). A larger value is capped at that, with a warning.
 
 - paths:
 
