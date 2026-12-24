@@ -22,6 +22,31 @@ test_that("mfbdfm_exact() validates its arguments", {
   expect_error(mfbdfm_exact(no_h), "volatility paths")
 })
 
+test_that("asking for more draws than are stored warns and uses those stored (#202)", {
+  fit <- exact_fit()
+  n_stored <- length(fit$draws$h_rows)
+  expect_warning(ex <- mfbdfm_exact(fit, n_draws = n_stored + 5, paths = 2, seed = 1),
+                 "stores volatility paths for")
+  expect_identical(ex$n_draws, n_stored)
+  expect_identical(nrow(ex$nowcast_between), n_stored)
+  expect_no_warning(mfbdfm_exact(fit, n_draws = n_stored, paths = 2, seed = 1))
+})
+
+test_that("dfm_control(keep_paths) sets how many paths are stored", {
+  data(mfbdfm_example_data, envir = environment())
+  set.seed(12)
+  fit <- suppressMessages(suppressWarnings(
+    ind_dfm(mfbdfm_example_data, length_sample = 40, burn_in = 10,
+            control = dfm_control("ind_dfm", verbose = FALSE, keep_paths = 7))))
+  expect_length(fit$draws$h_rows, 7)
+  expect_identical(nrow(fit$draws$h_paths), 7L)
+  expect_identical(range(fit$draws$h_rows), c(1, 40))
+  expect_identical(fit$control$keep_paths, 7)
+  expect_error(dfm_control("ind_dfm", keep_paths = 0), "keep_paths")
+  expect_error(dfm_control("ind_dfm", keep_paths = 2.5), "keep_paths")
+  expect_error(dfm_control("fcast_dfm", keep_paths = 10))
+})
+
 test_that("mfbdfm_exact() matches the fit's axes and the observed target", {
   fit <- exact_fit()
   ex <- mfbdfm_exact(fit, n_draws = 3, paths = 4, seed = 1)

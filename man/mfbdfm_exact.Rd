@@ -14,7 +14,9 @@ mfbdfm_exact(fit, n_draws = 100, paths = 20, seed = NULL)
 made before this function existed holds no volatility paths and is refused.}
 
 \item{n_draws}{Whole number, how many parameter draws to use, evenly spaced
-along the chain. At most the 200 stored.}
+along the chain. At most the number with stored volatility paths, 200 by
+default (see \code{\link[=dfm_control]{dfm_control()}}'s \code{keep_paths}). A larger value is capped
+at that, with a warning.}
 
 \item{paths}{Even whole number, simulated factor paths per parameter draw.}
 
